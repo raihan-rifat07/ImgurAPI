@@ -1,0 +1,17 @@
+services:
+  imgur-api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATA_DIR=/app/data
+      - IMGUR_CLIENT_ID=${IMGUR_CLIENT_ID:-}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-50}
+    volumes:
+      - imgur-api-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  imgur-api-data:

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)" />
+<title>imgur-api — upload anything</title>
+<meta name="description" content="Self-hosted media uploader. No account, no Imgur client-id, no third party. Run by you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0A0A'/%3E%3Cpath d='M16 22V10M10 16l6-6 6 6' stroke='%23FAFAFA' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark"><i class="bi bi-cloud-arrow-up-fill"></i></span>
+      <span class="brand-text">imgur-api</span>
+      <span class="brand-tag">.</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <div class="status-pill" id="statusPill"><span class="dot"></span>connecting</div>
+      <button class="icon-btn hide-xs" id="refreshBtn" title="Refresh recent"><i class="bi bi-arrow-repeat"></i></button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+      <a class="btn-pill btn-primary" href="/docs" target="_blank"><i class="bi bi-file-earmark-text"></i>Docs</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="hero-eyebrow"><span class="dot"></span>Self-hosted uploader</span>
+    <h1 class="hero-title">Upload anything. <em>Get a link.</em></h1>
+    <p class="hero-sub">No account. No Imgur client-id. No third party. Drop a file or paste a URL — get a permanent link, a delete hash, and a preview.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="n">2</span><span class="l">Upload modes</span></div>
+      <div class="hero-stat"><span class="n">∞</span><span class="l">Retention</span></div>
+      <div class="hero-stat"><span class="n">0</span><span class="l">Accounts</span></div>
+      <div class="hero-stat"><span class="n">100%</span><span class="l">Self-hosted</span></div>
+    </div>
+  </header>
+
+  <div class="bento">
+
+    <div class="card-shell" style="grid-column:span 6">
+      <div class="card-core">
+        <div class="card-title-row">
+          <span class="card-icon"><i class="bi bi-link-45deg"></i></span>
+          <span class="card-title">Upload by URL</span>
+          <span class="card-tag">remote</span>
+        </div>
+        <form id="urlForm">
+          <div class="field">
+            <label for="urlSource">Source URL</label>
+            <input type="text" id="urlSource" placeholder="https://example.com/photo.jpg" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="urlTitle">Title (optional)</label>
+              <input type="text" id="urlTitle" placeholder="--title" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="urlMediaType">Media type</label>
+              <select id="urlMediaType">
+                <option value="">Auto-detect</option>
+                <option value="image">Image</option>
+                <option value="video">Video</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-run" id="urlSubmit"><i class="bi bi-lightning-charge-fill"></i>Upload from URL</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card-shell" style="grid-column:span 6">
+      <div class="card-core">
+        <div class="card-title-row">
+          <span class="card-icon"><i class="bi bi-cloud-arrow-up-fill"></i></span>
+          <span class="card-title">Upload a file</span>
+          <span class="card-tag">local</span>
+        </div>
+        <form id="fileForm">
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <span class="dropzone-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+            <span class="dropzone-text" id="dropzoneText">Drop a photo or video here</span>
+            <span class="dropzone-hint">or click to browse · images & videos</span>
+            <input type="file" id="fileInput" class="dropzone-input" accept="image/*,video/*">
+          </label>
+          <div class="field" style="margin-top:14px">
+            <label for="fileTitle">Title (optional)</label>
+            <input type="text" id="fileTitle" placeholder="--title" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-run" id="fileSubmit" disabled><i class="bi bi-lightning-charge-fill"></i>Upload file</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <section class="result-section" id="resultSection" hidden>
+    <div class="result-shell">
+      <div class="result-core">
+        <div class="result-head">
+          <span class="result-icon"><i class="bi bi-check2-circle"></i></span>
+          <div class="result-title-block">
+            <div class="result-title">Upload complete</div>
+            <div class="result-sub" id="resultSub">—</div>
+          </div>
+          <button class="result-close" id="resultClose" title="Dismiss"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="resultBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="recent-section">
+    <div class="section-head">
+      <div class="section-title-block">
+        <h2 class="section-title">Recent uploads</h2>
+        <span class="section-sub">Last 24 items · <code>/api/v1/upload</code></span>
+      </div>
+      <button class="btn-pill" id="refreshRecent"><i class="bi bi-arrow-repeat"></i>Refresh</button>
+    </div>
+    <div class="recent-grid" id="recentGrid"></div>
+  </section>
+
+  <section class="explore-section" id="exploreSection">
+    <div class="section-head">
+      <div class="section-title-block">
+        <h2 class="section-title">Explore Imgur</h2>
+        <span class="section-sub">Live from imgur.com · <code>/api/v1/gallery</code> · no account needed</span>
+      </div>
+      <button class="btn-pill" id="galRefresh"><i class="bi bi-arrow-repeat"></i>Refresh</button>
+    </div>
+
+    <div class="explore-controls">
+      <div class="seg" id="galSortSeg">
+        <button data-sort="hot" class="active">Hot</button>
+        <button data-sort="top">Top</button>
+        <button data-sort="random">Random</button>
+      </div>
+      <select id="galWindow" class="mini-select" title="Time window">
+        <option value="day">Today</option>
+        <option value="week">This week</option>
+        <option value="month">This month</option>
+        <option value="year">This year</option>
+        <option value="all">All time</option>
+      </select>
+      <div class="explore-search">
+        <input type="text" id="galSearch" placeholder="Search Imgur…" autocomplete="off" spellcheck="false">
+        <select id="galSearchSort" class="mini-select" title="Search sort">
+          <option value="score">Top</option>
+          <option value="time">Newest</option>
+        </select>
+        <button class="btn-pill btn-primary" id="galSearchBtn"><i class="bi bi-search"></i>Search</button>
+        <button class="btn-pill" id="galClearBtn" hidden>Clear</button>
+      </div>
+    </div>
+
+    <div class="tag-chips" id="galTags"></div>
+    <div class="recent-grid" id="galGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <i class="bi bi-cloud-arrow-up-fill"></i>
+      <span>imgur-api · self-hosted media uploader</span>
+    </div>
+    <div class="footer-links">
+      <a href="/docs">Docs</a>
+      <a href="/api/v1/system/health" target="_blank">Health</a>
+      <a href="https://github.com/raihan-rifat007" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+</div>
+
+<div class="modal-overlay" id="galModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div class="result-title-block">
+        <div class="result-title" id="galModalTitle">—</div>
+        <div class="result-sub" id="galModalSub">—</div>
+      </div>
+      <button class="result-close" id="galModalClose" title="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-media" id="galModalMedia"></div>
+    <div class="modal-thumbs" id="galModalThumbs"></div>
+    <div class="modal-stats" id="galModalStats"></div>
+    <div class="modal-tags" id="galModalTags"></div>
+    <div class="modal-actions">
+      <a class="btn-pill btn-primary" id="galOpenImgur" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Open on Imgur</a>
+      <a class="btn-pill" id="galDownload" download><i class="bi bi-download"></i>Download</a>
+      <button class="btn-pill" id="galImport"><i class="bi bi-cloud-arrow-down"></i>Save to my library</button>
+      <button class="btn-pill" id="galCopyLink"><i class="bi bi-clipboard"></i>Copy link</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: imgur-api
+    env: docker
+    plan: free
+    healthCheckPath: /api/v1/system/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATA_DIR
+        value: /app/data
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      # Optional: a Client-ID from before Imgur closed new registrations.
+      # Leave unset for the default self-hosted-only mode; the public
+      # gallery browser works with no key at all.
+      - key: IMGUR_CLIENT_ID
+        sync: false
+    disk:
+      name: imgur-api-data
+      mountPath: /app/data
+      sizeGB: 1

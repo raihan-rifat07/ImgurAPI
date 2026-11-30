@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)" />
+<title>Docs — imgur-api</title>
+<meta name="description" content="API documentation for imgur-api — self-hosted media uploader. Upload by URL or file, get permanent links.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0A0A'/%3E%3Cpath d='M16 22V10M10 16l6-6 6 6' stroke='%23FAFAFA' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{
+--cream:#FFFFFF;--cream-2:#F4F4F4;--cream-3:#E5E5E5;--cream-4:#DCDCDC;
+--ink:#000000;--ink-2:#171717;--ink-3:#555555;--ink-4:#888888;--muted:#A8A8A8;
+--line-1:#EFEFEF;--line-2:#E2E2E2;--line-3:#CFCFCF;--line-4:#B4B4B4;
+--accent:#E85A1A;--accent-soft:rgba(232,90,26,0.10);--accent-line:rgba(232,90,26,0.24);
+--live:#1FA855;--warn:#C68A1F;--danger:#C43030;
+--radius-sm:12px;--radius-md:18px;--radius-lg:24px;--radius-xl:32px;--radius-2xl:44px;--radius-pill:100px;
+--shadow-soft:0 2px 24px rgba(0,0,0,0.05),0 1px 4px rgba(0,0,0,0.03);
+--shadow-card:0 8px 48px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04);
+--shadow-float:0 24px 80px rgba(0,0,0,0.12),0 4px 16px rgba(0,0,0,0.06);
+--shadow-inset:inset 0 1px 1px rgba(255,255,255,0.9);
+--ease-spring:cubic-bezier(0.32,0.72,0,1);
+--ease-out:cubic-bezier(0.16,1,0.3,1);
+--ease-smooth:cubic-bezier(0.22,1,0.36,1);
+--font-display:"Playfair Display",Georgia,serif;
+--font-sans:"DM Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+--font-mono:"DM Mono",ui-monospace,monospace;
+--nav-h:64px;--container-max:1440px;--docs-nav-w:270px;--docs-toc-w:220px;--docs-content-max:780px;
+}
+[data-theme="dark"]{
+--cream:#0A0A0A;--cream-2:#101010;--cream-3:#161616;--cream-4:#1C1C1C;
+--ink:#FAFAFA;--ink-2:#D8D8D8;--ink-3:#A8A8A8;--ink-4:#7A7A7A;--muted:#525252;
+--line-1:#1A1A1A;--line-2:#262626;--line-3:#383838;--line-4:#4A4A4A;
+--accent:#FF7A1A;--accent-soft:rgba(255,122,26,0.12);--accent-line:rgba(255,122,26,0.28);
+--shadow-soft:0 2px 24px rgba(0,0,0,0.45);
+--shadow-card:0 8px 48px rgba(0,0,0,0.55);
+--shadow-float:0 24px 80px rgba(0,0,0,0.65);
+--shadow-inset:inset 0 1px 1px rgba(255,255,255,0.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-behavior:smooth;scroll-padding-top:100px}
+html,body{height:100%}
+body{background:var(--cream-2);color:var(--ink);font-family:var(--font-sans);font-size:15px;line-height:1.6;letter-spacing:-0.011em;min-height:100vh;overflow-x:hidden;transition:background .3s var(--ease-smooth),color .3s var(--ease-smooth);padding-top:88px}
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.02;mix-blend-mode:multiply}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-family:inherit;color:inherit}
+img,video{max-width:100%;display:block}
+code,pre,kbd{font-family:var(--font-mono)}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;border:3px solid var(--cream-2)}
+::-webkit-scrollbar-thumb:hover{background:var(--line-3)}
+.bi{display:inline-flex;align-items:center;line-height:1}
+
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0%;z-index:1000;transition:width .08s linear;pointer-events:none}
+
+.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:200;width:calc(100% - 32px);max-width:var(--container-max);pointer-events:none}
+.nav-inner{pointer-events:auto;background:color-mix(in srgb,var(--cream) 88%,transparent);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--line-2);border-radius:var(--radius-pill);padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-card)}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:700;letter-spacing:-0.02em;font-size:1.0625rem;flex-shrink:0}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;transition:transform .4s var(--ease-spring);flex-shrink:0;font-size:1.1rem}
+.brand:hover .brand-mark{transform:rotate(-8deg) scale(1.06)}
+.brand-tag{font-family:var(--font-mono);font-size:0.62rem;font-weight:500;padding:3px 8px;border-radius:var(--radius-pill);background:var(--cream-2);color:var(--ink-3);border:1px solid var(--line-2);letter-spacing:0.04em}
+.nav-spacer{flex:1}
+.nav-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{width:38px;height:38px;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-3);transition:all .2s var(--ease-out);position:relative;border:1px solid transparent}
+.icon-btn:hover{background:var(--cream-2);color:var(--ink);border-color:var(--line-2);transform:translateY(-1px)}
+.icon-btn i{font-size:0.95rem}
+.btn-pill{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--radius-pill);font-size:0.8125rem;font-weight:500;color:var(--ink-2);background:var(--cream-2);border:1px solid transparent;transition:all .2s var(--ease-out);white-space:nowrap}
+.btn-pill:hover{background:var(--cream);border-color:var(--line-2);color:var(--ink);transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.btn-pill.btn-primary{background:var(--ink);color:var(--cream)}
+.btn-pill.btn-primary:hover{background:var(--ink-2);color:var(--cream)}
+
+.docs-layout{max-width:var(--container-max);margin:0 auto;padding:0 32px;display:grid;grid-template-columns:var(--docs-nav-w) minmax(0,1fr) var(--docs-toc-w);gap:0}
+
+.docs-sidebar{position:sticky;top:88px;height:calc(100vh - 88px);overflow-y:auto;padding:24px 20px 60px 0;border-right:1px solid var(--line-2);align-self:start}
+.docs-sidebar::-webkit-scrollbar{width:6px}
+.docs-sidebar::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px}
+.sb-group{margin-bottom:28px}
+.sb-title{font-size:0.66rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-4);margin-bottom:12px;padding:0 12px;font-family:var(--font-mono)}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-pill);font-size:0.8125rem;color:var(--ink-3);cursor:pointer;transition:all .2s var(--ease-out);width:100%;text-align:left;line-height:1.4;font-weight:500}
+.sb-link:hover{background:var(--cream);color:var(--ink-2)}
+.sb-link.active{background:var(--cream);color:var(--ink);box-shadow:var(--shadow-soft)}
+.sb-link .method{font-family:var(--font-mono);font-size:0.56rem;font-weight:700;padding:3px 7px;border-radius:6px;letter-spacing:0.03em;background:var(--cream-2);color:var(--ink-3);flex-shrink:0}
+.sb-link .method.get{color:var(--live);background:color-mix(in srgb,var(--live) 10%,transparent)}
+.sb-link .method.post{color:#3b82f6;background:color-mix(in srgb,#3b82f6 10%,transparent)}
+.sb-link .method.delete{color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.sb-link .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.docs-content{padding:32px 48px 120px;min-width:0;max-width:var(--docs-content-max)}
+
+.docs-toc{position:sticky;top:88px;height:calc(100vh - 88px);overflow-y:auto;padding:32px 0 60px 20px;align-self:start}
+.docs-toc::-webkit-scrollbar{width:6px}
+.docs-toc::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px}
+.toc-title{font-size:0.66rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-4);margin-bottom:14px;font-family:var(--font-mono)}
+.toc-list{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line-2)}
+.toc-list a{display:block;padding:6px 0 6px 16px;font-size:0.8125rem;color:var(--ink-3);transition:color .2s var(--ease-out);position:relative;line-height:1.4}
+.toc-list a:hover{color:var(--ink)}
+.toc-list a.active{color:var(--ink);font-weight:500}
+.toc-list a.active::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:2px;background:var(--accent)}
+
+.hero{padding-bottom:36px;border-bottom:1px solid var(--line-2);margin-bottom:44px}
+.hero-badge{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:var(--radius-pill);background:var(--cream);border:1px solid var(--line-2);font-size:0.7rem;font-weight:600;color:var(--ink-3);letter-spacing:0.12em;margin-bottom:22px;font-family:var(--font-mono);text-transform:uppercase;box-shadow:var(--shadow-soft)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px color-mix(in srgb,var(--live) 20%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hero h1{font-family:var(--font-display);font-size:clamp(2.25rem,4.5vw,3.25rem);font-weight:900;letter-spacing:-0.035em;line-height:1.08;margin-bottom:18px;color:var(--ink)}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p{color:var(--ink-3);font-size:1.0625rem;max-width:640px;line-height:1.7;font-weight:300}
+.hero-meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px;padding-top:26px;border-top:1px solid var(--line-1)}
+.hero-stat{display:flex;flex-direction:column;gap:4px}
+.hero-stat .n{font-family:var(--font-display);font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hero-stat .l{font-size:0.62rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-3);font-family:var(--font-mono)}
+
+.section{margin-bottom:64px;scroll-margin-top:100px}
+.section-head{margin-bottom:24px}
+.section-head h2{font-family:var(--font-display);font-size:1.75rem;font-weight:700;letter-spacing:-0.025em;margin-bottom:8px;display:flex;align-items:center;gap:12px;color:var(--ink)}
+.section-head h2 i{font-size:1.15rem;color:var(--ink-3)}
+.section-head p{color:var(--ink-3);font-size:0.875rem;max-width:660px;line-height:1.65}
+
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.feature{background:var(--cream-2);border:1px solid var(--line-2);border-radius:var(--radius-lg);padding:0.375rem;transition:all .3s var(--ease-out)}
+.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow-card)}
+.feature-inner{background:var(--cream);border-radius:calc(var(--radius-lg) - 0.375rem);box-shadow:var(--shadow-inset);padding:20px}
+.feature-icon{width:42px;height:42px;border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:1.05rem}
+.feature h4{font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:-0.015em;margin-bottom:6px;color:var(--ink)}
+.feature p{font-size:0.78rem;color:var(--ink-3);line-height:1.6}
+
+.code{position:relative;background:#0A0A0A;border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-md);padding:18px 20px;overflow-x:auto;font-size:0.78rem;color:#E8E8E8;line-height:1.75;margin:14px 0}
+.code code{white-space:pre;display:block}
+.code .k{color:#C084FC}
+.code .s{color:#86EFAC}
+.code .n{color:#FBBF24}
+.code .p{color:#93C5FD}
+.code .c{color:#7A7A7A;font-style:italic}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 11px;border-radius:var(--radius-pill);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:0.7rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all .2s var(--ease-out);opacity:0;border:none;cursor:pointer}
+.code:hover .copy-btn{opacity:1}
+.copy-btn:hover{background:rgba(255,255,255,0.15);color:#fff}
+
+.ep{background:var(--cream-2);border:1px solid var(--line-2);border-radius:var(--radius-xl);padding:0.375rem;margin-bottom:16px;transition:all .3s var(--ease-out);scroll-margin-top:100px}
+.ep:hover{border-color:var(--line-3);transform:translateY(-2px);box-shadow:var(--shadow-card)}
+.ep.open{border-color:var(--line-3);box-shadow:var(--shadow-card)}
+.ep-inner{background:var(--cream);border-radius:calc(var(--radius-xl) - 0.375rem);box-shadow:var(--shadow-inset);overflow:hidden}
+.ep-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;user-select:none;transition:background .2s var(--ease-out)}
+.ep-head:hover{background:var(--cream-2)}
+.method{font-family:var(--font-mono);font-size:0.68rem;font-weight:700;padding:5px 11px;border-radius:var(--radius-pill);letter-spacing:0.05em;flex-shrink:0}
+.method.get{color:var(--live);background:color-mix(in srgb,var(--live) 12%,transparent)}
+.method.post{color:#3b82f6;background:color-mix(in srgb,#3b82f6 12%,transparent)}
+.method.delete{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.ep-path{font-family:var(--font-mono);font-size:0.875rem;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ep-desc{color:var(--ink-3);font-size:0.78rem;flex-shrink:0}
+.ep-chevron{color:var(--ink-3);transition:transform .3s var(--ease-out);display:inline-flex}
+.ep.open .ep-chevron{transform:rotate(90deg)}
+.ep-body{display:none;padding:8px 24px 24px;border-top:1px solid var(--line-1);background:var(--cream-2)}
+.ep.open .ep-body{display:block}
+.ep-block{margin-top:20px}
+.ep-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-3);margin-bottom:12px;display:flex;align-items:center;gap:8px;font-family:var(--font-mono)}
+
+.params{display:grid;gap:8px}
+.param{display:grid;grid-template-columns:180px 90px 1fr;gap:18px;align-items:center;padding:12px 16px;background:var(--cream);border:1px solid var(--line-2);border-radius:var(--radius-md);font-size:0.8rem;transition:all .2s var(--ease-out)}
+.param:hover{border-color:var(--ink);transform:translateX(2px)}
+.param .name{font-family:var(--font-mono);font-size:0.78rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+.param .name .req{font-size:0.58rem;color:var(--danger);font-weight:700;letter-spacing:0.06em}
+.param .type{font-family:var(--font-mono);font-size:0.7rem;color:var(--ink-3);background:var(--cream-2);padding:3px 8px;border-radius:var(--radius-pill);text-align:center;justify-self:start;letter-spacing:0.02em}
+.param .desc{color:var(--ink-3);font-size:0.78rem;line-height:1.55}
+
+.try-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.try-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:var(--radius-pill);background:var(--ink);color:var(--cream);font-size:0.78rem;font-weight:500;transition:all .2s var(--ease-out);border:1px solid var(--ink);cursor:pointer}
+.try-btn:hover{background:var(--ink-2);transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.try-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.try-response{margin-top:14px;background:#0A0A0A;border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-md);overflow:hidden;display:none}
+.try-response.show{display:block}
+.try-res-head{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.6);letter-spacing:0.04em;text-transform:uppercase;font-family:var(--font-mono);gap:10px}
+.try-res-head .status{padding:3px 8px;border-radius:var(--radius-pill);background:rgba(255,255,255,0.06);font-size:0.66rem}
+.try-res-head .status.ok{color:#4ADE80;background:rgba(74,222,128,0.15)}
+.try-res-head .status.err{color:#EF4444;background:rgba(239,68,68,0.15)}
+.try-res-head .ms{margin-left:auto;color:rgba(255,255,255,0.4)}
+.try-res-body{padding:16px 18px;font-family:var(--font-mono);font-size:0.74rem;line-height:1.7;color:#E8E8E8;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.try-res-body.err{color:#EF4444}
+
+.callout{display:flex;gap:14px;padding:18px 20px;border-radius:var(--radius-lg);background:var(--cream-2);border:1px solid var(--line-2);margin:20px 0;font-size:0.875rem;line-height:1.65}
+.callout i{font-size:1.15rem;flex-shrink:0;margin-top:2px;color:var(--accent)}
+.callout-body{flex:1;min-width:0}
+.callout-body strong{display:block;color:var(--ink);font-weight:600;margin-bottom:4px;font-size:0.8125rem;font-family:var(--font-sans)}
+.callout-body p{margin:0;color:var(--ink-3);font-size:0.875rem}
+.callout.accent{background:var(--accent-soft);border-color:var(--accent-line)}
+
+.status-row{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:13px 0;border-bottom:1px solid var(--line-1);align-items:start}
+.status-row:last-child{border-bottom:none}
+.status-code{font-family:var(--font-mono);font-size:0.8125rem;font-weight:600;color:var(--live)}
+.status-code.err{color:var(--danger)}
+.status-code.warn{color:var(--warn)}
+.status-desc{font-size:0.875rem;color:var(--ink-3);line-height:1.6}
+.status-desc code{font-family:var(--font-mono);font-size:0.8125rem;background:var(--cream);border:1px solid var(--line-2);padding:2px 7px;border-radius:6px;color:var(--ink)}
+
+.footer{margin-top:96px;padding-top:36px;border-top:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:0.78rem;color:var(--ink-3)}
+.footer a{transition:color .2s}
+.footer a:hover{color:var(--accent)}
+.footer-left{display:flex;align-items:center;gap:10px}
+.footer-left i{font-size:1.05rem;color:var(--accent)}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+
+.mobile-nav{display:none;position:sticky;top:88px;z-index:90;background:color-mix(in srgb,var(--cream-2) 90%,transparent);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line-1);padding:12px 20px}
+.mobile-nav select{width:100%;background:var(--cream);border:1px solid var(--line-2);border-radius:var(--radius-pill);padding:11px 18px;color:var(--ink);font-size:0.82rem;outline:none;cursor:pointer}
+
+@media (max-width:1180px){
+.docs-toc{display:none}
+.docs-layout{grid-template-columns:var(--docs-nav-w) minmax(0,1fr)}
+}
+@media (max-width:900px){
+.docs-layout{grid-template-columns:1fr;padding:0 20px}
+.docs-sidebar{display:none}
+.docs-content{padding:24px 0 100px}
+.mobile-nav{display:block}
+.hero h1{font-size:2rem}
+}
+@media (max-width:640px){
+body{padding-top:80px}
+.nav{width:calc(100% - 24px);top:12px}
+.nav-inner{padding:6px 6px 6px 14px;gap:8px}
+.brand-tag{display:none}
+.docs-content{padding:20px 0 100px}
+.param{grid-template-columns:1fr;gap:8px;padding:14px}
+.ep-desc{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark"><i class="bi bi-cloud-arrow-up-fill"></i></span>
+      <span class="brand-text">imgur-api</span>
+      <span class="brand-tag">docs</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+      <a class="btn-pill" href="/"><i class="bi bi-arrow-left"></i>Back to app</a>
+      <a class="btn-pill btn-primary" href="/api/v1" target="_blank"><i class="bi bi-lightning-charge-fill"></i>API</a>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-nav">
+  <select id="mobileNavSelect">
+    <option value="overview">Overview</option>
+    <option value="features">Features</option>
+    <option value="quickstart">Quick start</option>
+    <option value="ep-upload-url">POST /api/v1/upload/url</option>
+    <option value="ep-upload-file">POST /api/v1/upload/file</option>
+    <option value="ep-list">GET /api/v1/upload</option>
+    <option value="ep-delete">DELETE /api/v1/upload/:hash</option>
+    <option value="ep-gallery">GET /api/v1/gallery</option>
+    <option value="ep-gallery-search">GET /api/v1/gallery/search</option>
+    <option value="ep-gallery-tags">GET /api/v1/gallery/tags</option>
+    <option value="ep-gallery-item">GET /api/v1/gallery/:hash</option>
+    <option value="ep-gallery-import">POST /api/v1/gallery/:hash/import</option>
+    <option value="ep-media">GET /media/:filename</option>
+    <option value="ep-health">GET /api/v1/system/health</option>
+    <option value="ep-status">GET /api/v1/system/status</option>
+    <option value="errors">Errors</option>
+  </select>
+</div>
+
+<div class="docs-layout">
+
+  <aside class="docs-sidebar">
+    <div class="sb-group">
+      <div class="sb-title">Overview</div>
+      <a class="sb-link active" href="#overview"><i class="bi bi-book"></i><span class="label">Introduction</span></a>
+      <a class="sb-link" href="#features"><i class="bi bi-list-ul"></i><span class="label">Features</span></a>
+      <a class="sb-link" href="#quickstart"><i class="bi bi-rocket-takeoff"></i><span class="label">Quick start</span></a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-title">Upload</div>
+      <a class="sb-link" href="#ep-upload-url"><span class="method post">POST</span><span class="label">/upload/url</span></a>
+      <a class="sb-link" href="#ep-upload-file"><span class="method post">POST</span><span class="label">/upload/file</span></a>
+      <a class="sb-link" href="#ep-list"><span class="method get">GET</span><span class="label">/upload</span></a>
+      <a class="sb-link" href="#ep-delete"><span class="method delete">DEL</span><span class="label">/upload/:hash</span></a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-title">Gallery</div>
+      <a class="sb-link" href="#ep-gallery"><span class="method get">GET</span><span class="label">/gallery</span></a>
+      <a class="sb-link" href="#ep-gallery-search"><span class="method get">GET</span><span class="label">/gallery/search</span></a>
+      <a class="sb-link" href="#ep-gallery-tags"><span class="method get">GET</span><span class="label">/gallery/tags</span></a>
+      <a class="sb-link" href="#ep-gallery-item"><span class="method get">GET</span><span class="label">/gallery/:hash</span></a>
+      <a class="sb-link" href="#ep-gallery-import"><span class="method post">POST</span><span class="label">/gallery/:hash/import</span></a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-title">Media</div>
+      <a class="sb-link" href="#ep-media"><span class="method get">GET</span><span class="label">/media/:filename</span></a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-title">System</div>
+      <a class="sb-link" href="#ep-health"><span class="method get">GET</span><span class="label">/system/health</span></a>
+      <a class="sb-link" href="#ep-status"><span class="method get">GET</span><span class="label">/system/status</span></a>
+    </div>
+    <div class="sb-group">
+      <div class="sb-title">Reference</div>
+      <a class="sb-link" href="#errors"><i class="bi bi-exclamation-triangle"></i><span class="label">Errors</span></a>
+    </div>
+  </aside>
+
+  <main class="docs-content">
+
+    <section class="hero" id="overview">
+      <div class="hero-badge"><span class="dot"></span>API Online · v2</div>
+      <h1>imgur-api <em>Documentation</em></h1>
+      <p>Self-hosted media uploader. Upload by URL or file, get a permanent link + delete hash. No account, no Imgur client-id, no third party. Run by you.</p>
+      <div class="hero-meta">
+        <div class="hero-stat"><span class="n">2</span><span class="l">Upload modes</span></div>
+        <div class="hero-stat"><span class="n">12</span><span class="l">Endpoints</span></div>
+        <div class="hero-stat"><span class="n">0</span><span class="l">Accounts</span></div>
+        <div class="hero-stat"><span class="n">100%</span><span class="l">Self-hosted</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2><i class="bi bi-list-ul"></i>Features</h2>
+        <p>Everything you need for a self-hosted upload service.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-link-45deg"></i></div>
+            <h4>Upload by URL</h4>
+            <p>Send a remote URL, we fetch and store it locally.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+            <h4>Upload by file</h4>
+            <p>Multipart form upload — images and videos.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <h4>Delete hash</h4>
+            <p>Every upload returns a hash to delete it later.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <h4>Fast delivery</h4>
+            <p>Served with immutable cache headers for CDN-friendly delivery.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-clock-history"></i></div>
+            <h4>Expiry support</h4>
+            <p>Optional <code>expire</code> parameter — auto-sweeps expired uploads.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-images"></i></div>
+            <h4>Explore Imgur</h4>
+            <p>Browse the public gallery — Hot, Top, Random, search, tags — no account needed.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-cloud-arrow-down-fill"></i></div>
+            <h4>Import posts</h4>
+            <p>Save any Imgur post into your own library with one click.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-inner">
+            <div class="feature-icon"><i class="bi bi-cloud-check"></i></div>
+            <h4>Imgur optional</h4>
+            <p>Set <code>IMGUR_CLIENT_ID</code> to also mirror to Imgur.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="section-head">
+        <h2><i class="bi bi-rocket-takeoff"></i>Quick start</h2>
+        <p>Zero config, self-hosted by default. Just fetch.</p>
+      </div>
+      <div class="code">
+        <button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button>
+        <code><span class="c"># Upload a file</span>
+curl -X POST https://your-host/api/v1/upload/file \
+  -F <span class="s">"file=@photo.jpg"</span>
+
+<span class="c"># Upload by URL</span>
+curl -X POST https://your-host/api/v1/upload/url \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"source":"https://example.com/photo.jpg"}'</span></code>
+      </div>
+      <div class="callout accent">
+        <i class="bi bi-check-circle-fill"></i>
+        <div class="callout-body">
+          <strong>No API key required</strong>
+          <p>Every endpoint is open. Self-hosted uploads are served from <code>/media/:filename</code> on this same server.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2><i class="bi bi-hdd-network"></i>Endpoints</h2>
+        <p>All endpoints return JSON with a top-level <code>success</code> boolean.</p>
+      </div>
+
+      <div class="ep open" id="ep-upload-url">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method post">POST</span>
+            <span class="ep-path">/api/v1/upload/url</span>
+            <span class="ep-desc">Upload from remote URL</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Body (JSON)</div>
+              <div class="params">
+                <div class="param"><span class="name">source <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Remote URL of the image or video to fetch</span></div>
+                <div class="param"><span class="name">media_type</span><span class="type">string</span><span class="desc">image or video — auto-detected if omitted</span></div>
+                <div class="param"><span class="name">title</span><span class="type">string</span><span class="desc">Optional title stored with the upload</span></div>
+                <div class="param"><span class="name">description</span><span class="type">string</span><span class="desc">Optional description</span></div>
+                <div class="param"><span class="name">expire</span><span class="type">string</span><span class="desc">Optional expiry: 1d, 1w, 1m (default), or never</span></div>
+                <div class="param"><span class="name">destination</span><span class="type">string</span><span class="desc">local (default) or imgur (requires IMGUR_CLIENT_ID)</span></div>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">Response</div>
+              <div class="code">
+                <button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button>
+                <code>{
+  <span class="k">"success"</span>: <span class="b">true</span>,
+  <span class="k">"data"</span>: {
+    <span class="k">"id"</span>: <span class="s">"a1b2c3d4"</span>,
+    <span class="k">"link"</span>: <span class="s">"https://your-host/media/a1b2c3d4.jpg"</span>,
+    <span class="k">"delete_hash"</span>: <span class="s">"x9y8z7w6"</span>,
+    <span class="k">"media_type"</span>: <span class="s">"image"</span>,
+    <span class="k">"size_bytes"</span>: <span class="n">245678</span>,
+    <span class="k">"destination"</span>: <span class="s">"local"</span>,
+    <span class="k">"cached"</span>: <span class="b">false</span>
+  }
+}</code>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="POST" data-try-url="/api/v1/upload/url" data-try-body='{"source":"https://picsum.photos/600/400.jpg","title":"Quick demo"}'>
+                  <i class="bi bi-play-fill"></i>Upload a sample image
+                </button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-upload-file">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method post">POST</span>
+            <span class="ep-path">/api/v1/upload/file</span>
+            <span class="ep-desc">Upload a local file</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Body (multipart/form-data)</div>
+              <div class="params">
+                <div class="param"><span class="name">file <span class="req">REQ</span></span><span class="type">file</span><span class="desc">The image or video binary to upload</span></div>
+                <div class="param"><span class="name">title</span><span class="type">string</span><span class="desc">Optional title</span></div>
+                <div class="param"><span class="name">description</span><span class="type">string</span><span class="desc">Optional description</span></div>
+                <div class="param"><span class="name">expire</span><span class="type">string</span><span class="desc">Optional expiry: 1d, 1w, 1m (default), or never</span></div>
+                <div class="param"><span class="name">destination</span><span class="type">string</span><span class="desc">local or imgur</span></div>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">cURL example</div>
+              <div class="code">
+                <button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button>
+                <code>curl -X POST https://your-host/api/v1/upload/file \
+  -F <span class="s">"file=@photo.jpg"</span> \
+  -F <span class="s">"title=My photo"</span></code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-list">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/upload</span>
+            <span class="ep-desc">List recent uploads</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Query</div>
+              <div class="params">
+                <div class="param"><span class="name">limit</span><span class="type">number</span><span class="desc">Max items to return (default 20, max 100)</span></div>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/upload?limit=5"><i class="bi bi-play-fill"></i>Fetch last 5</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-delete">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method delete">DELETE</span>
+            <span class="ep-path">/api/v1/upload/:deleteHash</span>
+            <span class="ep-desc">Delete an upload</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Path</div>
+              <div class="params">
+                <div class="param"><span class="name">deleteHash <span class="req">REQ</span></span><span class="type">string</span><span class="desc">The delete hash returned at upload time</span></div>
+              </div>
+            </div>
+            <div class="code">
+              <button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button>
+              <code>curl -X DELETE https://your-host/api/v1/upload/x9y8z7w6</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-gallery">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/gallery</span>
+            <span class="ep-desc">Public Imgur feed — no account</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Query</div>
+              <div class="params">
+                <div class="param"><span class="name">sort</span><span class="type">string</span><span class="desc">hot (default), top, or random</span></div>
+                <div class="param"><span class="name">window</span><span class="type">string</span><span class="desc">day (default), week, month, year, all — only top really differs per window</span></div>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/gallery?sort=top&window=week"><i class="bi bi-play-fill"></i>Top this week</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-gallery-search">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/gallery/search</span>
+            <span class="ep-desc">Search Imgur</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Query</div>
+              <div class="params">
+                <div class="param"><span class="name">q <span class="req">REQ</span></span><span class="type">string</span><span class="desc">Search term, 1-200 chars</span></div>
+                <div class="param"><span class="name">sort</span><span class="type">string</span><span class="desc">score (default, top results) or time (newest)</span></div>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/gallery/search?q=cat"><i class="bi bi-play-fill"></i>Search “cat”</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-gallery-tags">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/gallery/tags</span>
+            <span class="ep-desc">Trending tags</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Query</div>
+              <div class="params">
+                <div class="param"><span class="name">limit</span><span class="type">number</span><span class="desc">Max tags to return (default 20, max 50)</span></div>
+              </div>
+            </div>
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/gallery/tags?limit=5"><i class="bi bi-play-fill"></i>Top 5 tags</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-gallery-item">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/gallery/:hash</span>
+            <span class="ep-desc">Full post detail</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <p style="font-size:0.875rem;color:var(--ink-3);line-height:1.7;margin-top:12px">
+              Title, account, points/views/comments/favorites, tags, and the
+              playable image list. Videos come back as <code>.mp4</code> with a
+              <code>.jpg</code> poster; albums list every image.
+            </p>
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/gallery/oal3jeD"><i class="bi bi-play-fill"></i>Open a sample post</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-gallery-import">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method post">POST</span>
+            <span class="ep-path">/api/v1/gallery/:hash/import</span>
+            <span class="ep-desc">Save a post to your library</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Body (JSON)</div>
+              <div class="params">
+                <div class="param"><span class="name">expire</span><span class="type">string</span><span class="desc">1d, 1w, 1m (default), or never</span></div>
+                <div class="param"><span class="name">index</span><span class="type">number</span><span class="desc">Import only this image of the album</span></div>
+              </div>
+            </div>
+            <p style="font-size:0.875rem;color:var(--ink-3);line-height:1.7;margin-top:12px">
+              At most 10 images per call. Imports go through the normal local
+              upload path, so dedupe, expiry and delete-hash all apply.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-media">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/media/:filename</span>
+            <span class="ep-desc">Serve a self-hosted upload</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <p style="font-size:0.875rem;color:var(--ink-3);line-height:1.7;margin-top:12px">
+              Self-hosted uploads are served directly from this route. Response includes
+              <code>Cache-Control: public, max-age=31536000, immutable</code> so browsers and CDNs
+              can cache aggressively. Filenames are validated to prevent path traversal.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-health">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/system/health</span>
+            <span class="ep-desc">Liveness probe</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/system/health"><i class="bi bi-play-fill"></i>Check health</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="ep-status">
+        <div class="ep-inner">
+          <div class="ep-head" onclick="toggleEp(this)">
+            <span class="method get">GET</span>
+            <span class="ep-path">/api/v1/system/status</span>
+            <span class="ep-desc">Runtime stats</span>
+            <span class="ep-chevron"><i class="bi bi-chevron-right"></i></span>
+          </div>
+          <div class="ep-body">
+            <div class="ep-block">
+              <div class="ep-label">Try it</div>
+              <div class="try-row">
+                <button class="try-btn" data-try-method="GET" data-try-url="/api/v1/system/status"><i class="bi bi-play-fill"></i>Get status</button>
+              </div>
+              <div class="try-response"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="errors">
+      <div class="section-head">
+        <h2><i class="bi bi-exclamation-triangle"></i>Errors</h2>
+        <p>Every response has a top-level <code>success</code> boolean. On failure, an <code>error</code> object is included.</p>
+      </div>
+      <div class="code">
+        <button class="copy-btn" data-copy><i class="bi bi-clipboard"></i>Copy</button>
+        <code>{
+  <span class="k">"success"</span>: <span class="b">false</span>,
+  <span class="k">"error"</span>: {
+    <span class="k">"code"</span>: <span class="s">"NOT_FOUND"</span>,
+    <span class="k">"message"</span>: <span class="s">"That upload doesn't exist, or it's expired."</span>
+  }
+}</code>
+      </div>
+      <div style="margin-top:24px">
+        <div class="status-row"><span class="status-code">200</span><span class="status-desc">Success.</span></div>
+        <div class="status-row"><span class="status-code err">400</span><span class="status-desc">Bad request — missing or malformed parameter.</span></div>
+        <div class="status-row"><span class="status-code err">404</span><span class="status-desc">Not found — the upload has expired or never existed.</span></div>
+        <div class="status-row"><span class="status-code warn">413</span><span class="status-desc">Payload too large.</span></div>
+        <div class="status-row"><span class="status-code err">500</span><span class="status-desc">Server error.</span></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <i class="bi bi-cloud-arrow-up-fill"></i>
+        <span>imgur-api · self-hosted media uploader</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">App</a>
+        <a href="/api/v1" target="_blank">API root</a>
+        <a href="https://github.com/raihan-rifat007" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <aside class="docs-toc">
+    <div class="toc-title">On this page</div>
+    <div class="toc-list" id="tocList">
+      <a href="#overview">Introduction</a>
+      <a href="#features">Features</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="#ep-upload-url">POST /upload/url</a>
+      <a href="#ep-upload-file">POST /upload/file</a>
+      <a href="#ep-list">GET /upload</a>
+      <a href="#ep-delete">DELETE /upload/:hash</a>
+      <a href="#ep-gallery">GET /gallery</a>
+      <a href="#ep-gallery-search">GET /gallery/search</a>
+      <a href="#ep-gallery-tags">GET /gallery/tags</a>
+      <a href="#ep-gallery-item">GET /gallery/:hash</a>
+      <a href="#ep-gallery-import">POST /gallery/:hash/import</a>
+      <a href="#ep-media">GET /media/:filename</a>
+      <a href="#ep-health">GET /system/health</a>
+      <a href="#ep-status">GET /system/status</a>
+      <a href="#errors">Errors</a>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- Theme ---------- */
+const THEME_KEY = "imgur_api_docs_theme_v1";
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = $("themeBtn");
+  if (btn) btn.querySelector("i").className = "bi " + (t === "light" ? "bi-sun" : "bi-moon-stars");
+}
+applyTheme(localStorage.getItem(THEME_KEY) || "light");
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+};
+
+/* ---------- Progress bar ---------- */
+const progress = $("progress");
+window.addEventListener("scroll", () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
+}, { passive: true });
+
+/* ---------- Endpoint toggling ---------- */
+function toggleEp(head) {
+  const ep = head.closest(".ep");
+  if (ep) ep.classList.toggle("open");
+}
+window.toggleEp = toggleEp;
+
+/* ---------- Copy buttons ---------- */
+$$("[data-copy]").forEach((btn) => {
+  btn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code.innerText || code.textContent);
+      const old = btn.innerHTML;
+      btn.innerHTML = '<i class="bi bi-check2"></i>Copied';
+      setTimeout(() => { btn.innerHTML = old; }, 1500);
+    } catch {}
+  });
+});
+
+/* ---------- Try it ---------- */
+async function tryRequest(btn) {
+  const method = btn.dataset.tryMethod || "GET";
+  const url = btn.dataset.tryUrl;
+  const bodyRaw = btn.dataset.tryBody;
+  const epBody = btn.closest(".ep-body");
+  const resp = epBody ? epBody.querySelector(".try-response") : null;
+  if (!resp || !url) return;
+
+  resp.classList.add("show");
+  resp.innerHTML = `<div class="try-res-head"><span class="status">LOADING</span><span>${method} ${esc(url)}</span></div><div class="try-res-body">Fetching…</div>`;
+  btn.disabled = true;
+
+  const t0 = performance.now();
+  try {
+    const opts = { method, headers: {} };
+    if (bodyRaw && method !== "GET") {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = bodyRaw;
+    }
+    const r = await fetch(url, opts);
+    const ms = Math.round(performance.now() - t0);
+    const text = await r.text();
+    let pretty = text;
+    try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+    resp.innerHTML = `<div class="try-res-head"><span class="status ${r.ok ? "ok" : "err"}">${r.status} ${r.ok ? "OK" : "ERR"}</span><span>${method} ${esc(url)}</span><span class="ms">${ms}ms</span></div><div class="try-res-body ${r.ok ? "" : "err"}">${esc(pretty.slice(0, 6000))}${pretty.length > 6000 ? "\n\n… (truncated)" : ""}</div>`;
+  } catch (e) {
+    const ms = Math.round(performance.now() - t0);
+    resp.innerHTML = `<div class="try-res-head"><span class="status err">FAILED</span><span class="ms">${ms}ms</span></div><div class="try-res-body err">${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$$("[data-try-url]").forEach((btn) => {
+  btn.addEventListener("click", () => tryRequest(btn));
+});
+
+/* ---------- Mobile nav select ---------- */
+const mobileNav = $("mobileNavSelect");
+if (mobileNav) {
+  mobileNav.addEventListener("change", (e) => {
+    const el = document.getElementById(e.target.value);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (el.classList.contains("ep")) el.classList.add("open");
+    }
+  });
+}
+
+/* ---------- Scroll spy ---------- */
+const sbLinks = $$(".sb-link");
+const sections = $$("section[id], .ep[id]");
+if (sections.length) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        sbLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + id));
+        const mob = $("mobileNavSelect");
+        if (mob) mob.value = id;
+        const tocLinks = $$(".toc-list a");
+        tocLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + id));
+      }
+    });
+  }, { rootMargin: "-25% 0px -65% 0px", threshold: 0 });
+  sections.forEach((s) => observer.observe(s));
+}
+
+})();
+</script>
+</body>
+</html>
