@@ -11,6 +11,10 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV DATA_DIR=/app/data
 
+# Minify the served JS/CSS in the image only (scripts/minify.js refuses to
+# run unless NODE_ENV=production, so repo source stays readable).
+RUN npm run build
+
 RUN mkdir -p /app/data
 
 EXPOSE 3000
