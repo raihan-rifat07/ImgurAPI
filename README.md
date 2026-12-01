@@ -13,9 +13,7 @@ and — since v2.0.0 — an Explore Imgur section.
 > probed live and the public gallery is now browsable with no account and
 > no Client-ID: Hot / Top / Random feeds, search (Top + Newest), trending
 > tags, full post detail (album images, video, stats, tags), and one-click
-> import of any post into your own library. See
-> `imgur-reverse-engineering.md` for the full probe report — endpoints,
-> what works anonymously, and what stays login-only. The UI is unchanged
+> import of any post into your own library. The UI is unchanged
 > (same bento/light-dark design); a new "Explore Imgur" section was added
 > in the same style. Also fixed: URL uploads now reject non-media
 > responses (an HTML error page used to be stored as a `.png`) and respect

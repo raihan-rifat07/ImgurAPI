@@ -19,7 +19,7 @@
  *   https://i.imgur.com/<id>b.jpg (small thumbnail, works for video too)
  *   https://i.imgur.com/<id>.mp4  (animated images / videos)
  *
- * Verified live 2026-11-30 (see imgur-reverse-engineering.md). Limits found
+ * Verified live 2026-11-30. Limits found
  * by probing: `?page=` is ignored by the feeds and by search (every fetch
  * returns the same rotating ~50-item pool); the hot feed ignores the window
  * (day/week/month/year/all return the same pool, 47/51 overlap) while top
