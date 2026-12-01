@@ -6,10 +6,13 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 
 /* ---------- Theme ---------- */
 const THEME_KEY = "imgur_api_theme_v1";
+let galSearchTabs = null; /* GooeySearchTabs instance (mounted in the Explore section) */
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   const btn = $("themeBtn");
   if (btn) btn.querySelector("i").className = "bi " + (t === "light" ? "bi-sun" : "bi-moon-stars");
+  if (window.sileo) sileo.init({ theme: t });
+  if (galSearchTabs) galSearchTabs.setTheme(t);
 }
 applyTheme(localStorage.getItem(THEME_KEY) || "light");
 $("themeBtn").onclick = () => {
@@ -26,14 +29,19 @@ window.addEventListener("scroll", () => {
   progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
 }, { passive: true });
 
-/* ---------- Toasts ---------- */
+/* ---------- Toasts (sileo) ---------- */
+// Sileo defaults every toast's id to 'sileo-default' (second call would
+// update the first instead of stacking), so every toast gets a unique id.
+let toastSeq = 0;
 function toast(msg, icon = "bi-info-circle", kind = "") {
-  const el = document.createElement("div");
-  el.className = "toast" + (kind ? ` ${kind}` : "");
-  el.innerHTML = `<i class="bi ${icon}"></i><span>${esc(msg)}</span>`;
-  $("toasts").appendChild(el);
-  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 2600);
+  if (!window.sileo) return;
+  const id = `toast-${Date.now()}-${++toastSeq}`;
+  const opts = { title: msg, id };
+  if (kind === "success") sileo.success(opts);
+  else if (kind === "error") sileo.error(opts);
+  else sileo.info(opts);
 }
+sileo.init({ position: "top-right", theme: document.documentElement.getAttribute("data-theme") || "light" });
 
 /* ---------- Utils ---------- */
 function formatBytes(n) {
@@ -134,22 +142,34 @@ function showResult(item) {
     };
   });
 
-  $("resDelete").onclick = async () => {
+  $("resDelete").onclick = () => {
     if (!item.delete_hash) return;
-    if (!confirm("Delete this upload? This cannot be undone.")) return;
-    try {
-      const res = await fetch(`/api/v1/upload/${encodeURIComponent(item.delete_hash)}`, { method: "DELETE" });
-      const body = await res.json();
-      if (body?.data?.deleted) {
-        resultSection.hidden = true;
-        toast("Upload deleted", "bi-trash", "success");
-        loadRecent();
-      } else {
-        toast("Couldn't delete — may already be gone", "bi-x-circle", "error");
-      }
-    } catch {
-      toast("Couldn't reach the API", "bi-x-circle", "error");
-    }
+    const confirmId = `delete-confirm-${Date.now()}`;
+    sileo.action({
+      id: confirmId,
+      title: "Delete this upload?",
+      description: "This cannot be undone.",
+      duration: null,
+      button: {
+        title: "Delete",
+        onClick: async () => {
+          sileo.dismiss(confirmId);
+          try {
+            const res = await fetch(`/api/v1/upload/${encodeURIComponent(item.delete_hash)}`, { method: "DELETE" });
+            const body = await res.json();
+            if (body?.data?.deleted) {
+              resultSection.hidden = true;
+              toast("Upload deleted", "bi-trash", "success");
+              loadRecent();
+            } else {
+              toast("Couldn't delete — may already be gone", "bi-x-circle", "error");
+            }
+          } catch {
+            toast("Couldn't reach the API", "bi-x-circle", "error");
+          }
+        },
+      },
+    });
   };
 }
 
@@ -166,7 +186,10 @@ $("resultClose").onclick = () => { resultSection.hidden = true; };
 $("urlForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const source = $("urlSource").value.trim();
-  if (!source) return;
+  if (!source) {
+    toast("Paste a source URL first", "bi-exclamation-circle", "error");
+    return;
+  }
 
   const btn = $("urlSubmit");
   const old = btn.innerHTML;
@@ -294,9 +317,7 @@ $("refreshRecent").onclick = () => {
 /* ---------- Explore Imgur (v2.0.0) ---------- */
 const galGrid = $("galGrid");
 const galTagsEl = $("galTags");
-const galSearchInput = $("galSearch");
 const galSearchSort = $("galSearchSort");
-const galClearBtn = $("galClearBtn");
 let galSort = "hot";
 let galWindow = "day";
 let galQuery = "";
@@ -378,8 +399,7 @@ async function loadTags() {
     galTagsEl.querySelectorAll(".tag-chip").forEach((el) => {
       el.addEventListener("click", () => {
         galQuery = el.dataset.tag;
-        galSearchInput.value = galQuery;
-        galClearBtn.hidden = false;
+        if (galSearchTabs) galSearchTabs.setValue(galQuery);
         loadGallery();
         $("exploreSection").scrollIntoView({ behavior: "smooth" });
       });
@@ -439,8 +459,7 @@ async function openDetail(hash) {
       el.addEventListener("click", () => {
         closeDetail();
         galQuery = el.dataset.tag;
-        galSearchInput.value = galQuery;
-        galClearBtn.hidden = false;
+        if (galSearchTabs) galSearchTabs.setValue(galQuery);
         loadGallery();
       });
     });
@@ -496,39 +515,49 @@ $("galCopyLink").onclick = () => {
   }).catch(() => toast("Copy failed", "bi-x-circle", "error"));
 };
 
-$("galSortSeg").querySelectorAll("button").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    $("galSortSeg").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    galSort = btn.dataset.sort;
-    galQuery = "";
-    galSearchInput.value = "";
-    galClearBtn.hidden = true;
-    loadGallery();
-  });
-});
 $("galWindow").addEventListener("change", (e) => {
   galWindow = e.target.value;
   galQuery = "";
-  galSearchInput.value = "";
-  galClearBtn.hidden = true;
+  if (galSearchTabs) galSearchTabs.setValue("");
   loadGallery();
 });
 function runGalSearch() {
-  const q = galSearchInput.value.trim();
+  const q = (galSearchTabs ? galSearchTabs.getValue() : "").trim();
   if (!q) return;
   galQuery = q;
-  galClearBtn.hidden = false;
   loadGallery();
 }
-$("galSearchBtn").onclick = runGalSearch;
-galSearchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runGalSearch(); });
-$("galClearBtn").onclick = () => {
-  galQuery = "";
-  galSearchInput.value = "";
-  galClearBtn.hidden = true;
-  loadGallery();
-};
+
+/* ---------- Gooey search tabs (Explore) ---------- */
+// Tabs = the gallery's real feeds (Hot / Top / Random); the expanding
+// search input fires the real gallery search. The time-window and
+// search-sort selects stay as separate controls.
+galSearchTabs = GooeySearchTabs.mount("#galSearchTabs", {
+  tabs: [
+    { label: "Hot", value: "hot" },
+    { label: "Top", value: "top" },
+    { label: "Random", value: "random" },
+  ],
+  placeholder: "Search Imgur…",
+  preset: "smooth",
+  gooey: true,
+  gooeyIntensity: 0.5,
+  theme: document.documentElement.getAttribute("data-theme") || "light",
+  onTabChange: (value) => {
+    galSort = value;
+    galQuery = "";
+    loadGallery();
+  },
+  onSearch: runGalSearch,
+  onChange: (value) => {
+    // Clearing the input restores the current feed.
+    if (!value.trim() && galQuery) {
+      galQuery = "";
+      loadGallery();
+    }
+  },
+});
+
 $("galRefresh").onclick = () => { loadGallery(); loadTags(); toast("Refreshed", "bi-arrow-repeat"); };
 
 loadTags();
