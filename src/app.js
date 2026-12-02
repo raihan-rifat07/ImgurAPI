@@ -10,6 +10,7 @@ const galleryRoutes = require("./routes/gallery");
 const systemRoutes = require("./routes/system");
 const local = require("./local-storage");
 const { respond, respondError, isSafeFilename } = require("./helpers");
+const { statsLogger } = require("./stats-logger");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 
@@ -20,6 +21,7 @@ app.use(cors());
 app.use(compression());
 app.use(express.json({ limit: "200kb" }));
 app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));
+app.use(statsLogger("imgur")); // ApiHubStats usage logging (fire-and-forget, env-gated)
 
 app.get("/media/:filename", (req, res) => {
   if (!isSafeFilename(req.params.filename)) {
