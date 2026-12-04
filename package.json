@@ -1,6 +1,6 @@
 {
   "name": "imgur-api",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A clean wrapper around Imgur's official API - upload by URL or file, dedupe via cache, delete by hash - plus read-only browsing of Imgur's public gallery (hot/top/random, search, tags, item detail) and one-click import into your own library",
   "main": "server.js",
   "scripts": {

@@ -2,7 +2,7 @@
 
 const crypto = require("crypto");
 
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 
 function rid() {
   return crypto.randomBytes(8).toString("hex");
