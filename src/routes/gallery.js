@@ -22,6 +22,9 @@ function mapError(res, e) {
   if (e instanceof svc.ValidationError) {
     return respondError(res, 400, "VALIDATION_ERROR", e.message);
   }
+  if (e && e.name === "BlockedUrlError") {
+    return respondError(res, 400, "VALIDATION_ERROR", e.message);
+  }
   if (e && e.name === "FetchError") {
     return respondError(res, 502, "FETCH_FAILED", e.message);
   }

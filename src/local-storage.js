@@ -2,9 +2,9 @@
 
 const fs = require("fs");
 const path = require("path");
-const axios = require("axios");
 
 const { extFromMime, isSafeFilename, genMediaId } = require("./helpers");
+const { fetchValidated, BlockedUrlError } = require("./ssrf-guard");
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "..", "data");
 const MEDIA_DIR = path.join(DATA_DIR, "media");
@@ -36,39 +36,31 @@ function saveBuffer(buffer, { mediaType, mimeType }) {
 }
 
 async function saveFromUrl(url, { mediaType }) {
-  let res;
-  try {
-    res = await axios.get(url, {
-      responseType: "arraybuffer",
-      timeout: 60000,
-      maxContentLength: MAX_UPLOAD_MB * 1024 * 1024,
-      // i.imgur.com (and other CDNs) 429 the default axios UA - send a
-      // normal browser UA like the gallery client does.
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-          "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        Accept: "image/*,video/*,*/*",
-      },
-    });
-  } catch (e) {
-    const status = e?.response?.status;
-    const err = new Error(
-      status
-        ? `Could not fetch that URL (the remote server answered HTTP ${status}).`
-        : `Could not fetch that URL (${e.message}).`
-    );
-    err.name = "FetchError";
-    err.status = 502;
-    throw err;
-  }
-  const mimeType = String(res.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+  // SSRF guard (audit fix, 2026-12-04): fetchValidated resolves the host
+  // and rejects private/loopback/link-local/reserved addresses on the URL
+  // and on every redirect hop (max 5), streams with the 50 MB cap enforced
+  // while reading, and returns generic errors — no remote HTTP status leak.
+  // BlockedUrlError (400) passes through untouched so the routes map it to
+  // VALIDATION_ERROR; FetchError (502) is already generic.
+  const fetched = await fetchValidated(url, {
+    maxBytes: MAX_UPLOAD_MB * 1024 * 1024,
+    timeoutMs: 60000,
+    // i.imgur.com (and other CDNs) 429 the default axios UA - send a
+    // normal browser UA like the gallery client does.
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      Accept: "image/*,video/*,*/*",
+    },
+  });
+  const mimeType = fetched.mime;
   if (!/^(image|video)\//.test(mimeType)) {
     throw new NotMediaError(
       `That URL did not return an image or video (got ${mimeType || "no content type"}).`
     );
   }
-  const buffer = Buffer.from(res.data);
+  const buffer = Buffer.from(fetched.data);
   return { ...saveBuffer(buffer, { mediaType, mimeType }), mime_type: mimeType };
 }
 

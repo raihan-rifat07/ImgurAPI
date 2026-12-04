@@ -28,6 +28,7 @@ function validationIssue(body) {
 
 function mapError(res, e) {
   if (e instanceof svc.ValidationError)      return respondError(res, 400, "VALIDATION_ERROR", e.message);
+  if (e && e.name === "BlockedUrlError")     return respondError(res, 400, "VALIDATION_ERROR", e.message);
   if (e instanceof imgur.NotConfiguredError) return respondError(res, 503, "NOT_CONFIGURED", e.message);
   if (e instanceof imgur.ImgurError)         return respondError(res, e.status || 502, "UPLOAD_FAILED", e.message);
   if (e && e.name === "FetchError")          return respondError(res, 502, "FETCH_FAILED", e.message);
