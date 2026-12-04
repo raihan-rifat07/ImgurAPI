@@ -13,7 +13,7 @@ function load() {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return []; 
+    return [];
   }
 }
 

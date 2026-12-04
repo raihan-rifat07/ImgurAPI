@@ -71,7 +71,7 @@ function mapImageResponse(data, rateLimit) {
     height:      data.height ?? null,
     size_bytes:  data.size ?? null,
     animated:    !!data.animated,
-    mp4:         data.mp4 || null, 
+    mp4:         data.mp4 || null,
     rate_limit:  rateLimit,
   };
 }

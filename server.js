@@ -4,7 +4,7 @@ const app = require("./src/app");
 const { sweepExpired } = require("./src/upload-service");
 
 const PORT = process.env.PORT || 3000;
-const SWEEP_INTERVAL_MS = 15 * 60 * 1000; 
+const SWEEP_INTERVAL_MS = 15 * 60 * 1000;
 
 if (!process.env.IMGUR_CLIENT_ID) {
   console.log(

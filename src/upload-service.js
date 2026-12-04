@@ -38,7 +38,7 @@ function toRecord({ base, destination, source, title, expire }) {
     source: source || null,
     title: title || null,
     uploaded_at: new Date().toISOString(),
-    
+
     expires_at: destination === "local" ? calcExpiresAt(expire) : null,
   };
 }
@@ -102,8 +102,8 @@ async function removeUpload(deleteHash) {
     return deleted;
   }
 
-  
-  
+
+
   return imgur.deleteImage(deleteHash);
 }
 

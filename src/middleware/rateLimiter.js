@@ -17,7 +17,7 @@ const readLimiter = rateLimit({
 
 const uploadLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 15, 
+  limit: 15,
   standardHeaders: true,
   legacyHeaders: false,
   handler: reject("Too many uploads. Try again in a moment."),
