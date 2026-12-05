@@ -1,47 +1,78 @@
-<div align="center">
+<!-- ==================== HEADER ==================== -->
 
-![ImgurAPI](docs/banner.png)
+<p align="center">
+  <img src="docs/banner.png" alt="ImgurAPI Banner" width="640">
+</p>
 
-**Self-hosted media uploads, plus the public Imgur gallery — no account, no API key.**
+<h1 align="center">ImgurAPI</h1>
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/Express-4.19-000000?logo=express&logoColor=white)](https://expressjs.com)
-[![Version](https://img.shields.io/badge/version-2.0.0-E85A1A)](https://github.com/raihan-rifat07/ImgurAPI/releases/tag/v2.0.0)
-[![No API key](https://img.shields.io/badge/API%20key-not%20required-067647)](#why-self-hosted-by-default)
+<p align="center">
+  <strong>Self-hosted media uploads, plus the public Imgur gallery — no account, no API key.</strong>
+</p>
 
-[API Reference](#api-reference) · [Quick Start](#quick-start) · [Deploy](#deploying)
+<p align="center">
+  Upload by URL or file, get a permanent link. Browse Imgur's public gallery (Hot / Top / Random, search, tags, post detail) and import any post into your own library.
+</p>
 
-</div>
+<p align="center">
+  <a href="https://github.com/raihan-rifat07/ImgurAPI">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub">
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/stars/raihan-rifat07/ImgurAPI?style=for-the-badge&logo=github&label=Stars" alt="Stars">
+  <img src="https://img.shields.io/github/forks/raihan-rifat07/ImgurAPI?style=for-the-badge&logo=github&label=Forks" alt="Forks">
+  <img src="https://img.shields.io/github/issues/raihan-rifat07/ImgurAPI?style=for-the-badge&label=Issues" alt="Issues">
+  <img src="https://img.shields.io/github/last-commit/raihan-rifat07/ImgurAPI?style=for-the-badge&label=Last Commit" alt="Last Commit">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Express-4.19-000000?style=flat-square&logo=express&logoColor=white" alt="Express">
+  <img src="https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/version-2.0.0-E85A1A?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/API%20key-not%20required-067647?style=flat-square" alt="No API key">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#api-reference">API Reference</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#deploying">Deploying</a>
+</p>
 
 ---
 
-## Table of Contents
+## Screenshots
 
-- [What it does](#what-it-does)
-- [Features](#features)
-- [Why self-hosted by default](#why-self-hosted-by-default)
-- [Quick Start](#quick-start)
-- [API Reference](#api-reference)
-- [Architecture](#architecture)
-- [How it talks to Imgur](#how-it-talks-to-imgur)
-- [Configuration](#configuration)
-- [Deploying](#deploying)
-- [Testing & Verification](#testing--verification)
-- [Limitations & Responsible Use](#limitations--responsible-use)
-- [Changelog](#changelog)
-- [Contributing](#contributing)
+![ImgurAPI banner](docs/banner.png)
 
----
+No live screenshot is available here — the Render service for this repo was not reachable when checked (2026-12-01, and again 2026-12-05: both `/` and `/api/v1/system/health` timed out). Deploy it yourself with the steps under [Deploying](#deploying) and the web UI is served at `/`, with API docs at `/docs`.
 
-## What it does
+## Overview
 
-ImgurAPI is a self-hosted media uploader with a web UI. Uploads are stored on your own server and served from `/media/:filename` — it works out of the box with no external account, no API key, and no registration.
+**ImgurAPI** is a self-hosted media uploader with a web UI. Uploads are stored on your own server and served from `/media/:filename` — it works out of the box with no external account, no API key, and no registration.
 
 Since v2.0.0 it also browses Imgur's public gallery with no account and no Client-ID: Hot / Top / Random feeds, search, trending tags, full post detail, and one-click import of any post into your own library. Imgur itself is an opt-in secondary upload destination, for the rare case you already have a Client-ID from before registration closed.
 
 The web UI is a light/dark bento-style app (Playfair Display headlines, DM Sans body, orange accent) with upload cards, a recent-uploads grid, and an Explore Imgur section.
 
----
+### Project Highlights
+
+| Component | Technology |
+|---|---|
+| Backend | Node.js 18+ + Express 4.19 |
+| Frontend | HTML, CSS, Vanilla JavaScript |
+| Storage | Local disk + JSON-file cache (`data/`) |
+| Uploads | URL or multipart file, self-hosted by default |
+| Gallery Source | Public Imgur website JSON (no auth) |
+| Optional Upload Target | Official Imgur API (`api.imgur.com`, needs Client-ID) |
+| Safety | SSRF guard, rate limiting, filename validation |
+| Deployment | Docker / Railway / Render (`render.yaml` included) |
 
 ## Features
 
@@ -265,7 +296,14 @@ flowchart LR
 
 The expiry sweep runs from `server.js` on a timer and only ever touches local, expired rows.
 
----
+### Request Lifecycle
+
+1. The browser or API client hits the Express app (`src/app.js`).
+2. Upload routes hand off to the upload service, which splits by destination (local vs Imgur).
+3. Local uploads are saved to disk (`src/local-storage.js`) and recorded in the JSON-file cache (`src/cache.js`) for dedupe and the recent-uploads log.
+4. Gallery routes read Imgur's public website JSON anonymously (`src/imgur-gallery.js`) — no Client-ID, no account.
+5. Imports re-use the normal upload path, so dedupe, expiry, and delete-hash all apply.
+6. A background sweep in `server.js` deletes expired local uploads on a timer.
 
 ## How it talks to Imgur
 
@@ -280,7 +318,23 @@ The gallery feeds are anonymous Imgur website JSON, not the official API. If Img
 
 `i.imgur.com` fetches send a browser User-Agent (axios's default UA gets a 429 there). URL uploads report the real MIME type and respect the `MAX_UPLOAD_MB` cap.
 
----
+## Technology Stack
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nodejs,express,js,html,css,docker,git,github" alt="Technology Stack">
+</p>
+
+| Technology | Purpose |
+|---|---|
+| Node.js 18+ | Backend runtime |
+| Express 4.19 | API framework |
+| Multer | Multipart file uploads |
+| Axios | Upstream HTTP (Imgur + URL fetches) |
+| express-rate-limit | Per-IP rate limiting |
+| Terser + clean-css | Production frontend minify (`npm run build`) |
+| HTML5 / CSS3 | Web UI structure and styling |
+| JavaScript | Frontend logic + backend language |
+| Docker | Containerized deployment |
 
 ## Configuration
 
@@ -293,7 +347,60 @@ No environment variables are required for the default self-hosted setup.
 | `DATA_DIR` | `./data` | Where self-hosted uploads and the JSON cache live |
 | `PORT` | `3000` | Listen port |
 
----
+### Example Configuration
+
+```env
+IMGUR_CLIENT_ID=
+MAX_UPLOAD_MB=50
+DATA_DIR=./data
+PORT=3000
+```
+
+> **Production:** `IMGUR_CLIENT_ID` belongs in the environment, never in the repo. The default setup needs no secrets at all.
+
+## Project Structure
+
+```text
+ImgurAPI/
+├── server.js                  # Entry point — listens + runs the expiry sweep
+├── src/
+│   ├── app.js                 # Express app — CORS, compression, /media, /api/v1
+│   ├── helpers.js             # Response envelope, validators, expiry math
+│   ├── cache.js               # JSON-file store — dedupe + recent-uploads log
+│   ├── local-storage.js       # Self-hosted files — save / read / delete
+│   ├── upload-service.js      # Destination split, dedupe, expiry sweep
+│   ├── imgur-client.js        # Official API client (Client-ID only)
+│   ├── imgur-gallery.js       # Public gallery — anonymous website JSON
+│   ├── ssrf-guard.js          # URL upload safety checks
+│   ├── middleware/
+│   │   └── rateLimiter.js     # Reads 120/min, uploads 15/min per IP
+│   └── routes/
+│       ├── upload.js          # URL + file upload, delete, recent log
+│       ├── gallery.js         # Feed, search, tags, detail, import
+│       └── system.js          # Health + status
+├── public/
+│   ├── index.html             # Web UI (bento-style, light/dark)
+│   ├── docs.html              # API docs page (served at /docs)
+│   ├── css/styles.css
+│   ├── js/app.js
+│   └── vendor/                # Gooey search tabs + Sileo toast
+├── scripts/
+│   └── minify.js              # Production build — minifies public JS/CSS
+├── test/
+│   ├── gallery.test.js
+│   ├── ssrf-guard.test.js
+│   └── fixtures.json          # Real Imgur responses captured live
+├── data/
+│   └── .gitkeep
+├── docs/
+│   └── banner.png
+├── .env.example
+├── Dockerfile
+├── docker-compose.yml
+├── render.yaml
+├── package.json
+└── README.md
+```
 
 ## Deploying
 
@@ -316,9 +423,7 @@ Add a **Volume** at `/app/data` so uploads survive redeploys — without one, a 
 
 `render.yaml` is included (Docker env, 1 GB disk at `/app/data`, health check `/api/v1/system/health`).
 
-> No public live demo is linked here — the Render service for this repo was not reachable when this README was written (checked 2026-12-01). Deploy it yourself with the steps above.
-
----
+> No public live demo is linked here — the Render service for this repo was not reachable when this README was written (checked 2026-12-01, and again 2026-12-05: both `/` and `/api/v1/system/health` timed out). Deploy it yourself with the steps above.
 
 ## Testing & Verification
 
@@ -331,6 +436,8 @@ npm test
 Live server test, 2026-11-30 (local, port 3100): gallery hot 51 items, top/week 60, random 60, search `cat` 53 (score) / 52 (time), tags (funny, 6.79M subscribers), detail album `oal3jeD` (1 image, mp4), detail single `UXCBWlW` (animated gif → mp4), bad hash → 404 `NOT_FOUND`, bad sort / empty search → 400. Import of `oal3jeD` saved the 4,709,356-byte mp4 locally and served it back byte-identical from `/media/`; delete removed it (404 after). URL upload of an HTML page → 400 ("did not return an image or video"); URL upload of a real jpg → 200 with the real `mime_type: image/jpeg`. File upload (1×1 PNG) → 200. Playwright UI (desktop + 390px mobile): Explore grid 51 items, 18 tag chips, detail modal with correct stats and video, search `cat` 53 items, save-to-library from the UI added an item to Recent, 0 page errors.
 
 **Not verified here:** any real call to `api.imgur.com` (only relevant if you set `IMGUR_CLIENT_ID`), and the Docker build itself. The self-hosted path (the default) is the one most heavily exercised above, precisely because it's the one everyone will actually use.
+
+> These are the verification results recorded on 2026-11-30 / 2026-12-04. The test suite was **not** re-run during this README cleanup (2026-12-05) — no code changed, only the README.
 
 ---
 
@@ -347,6 +454,7 @@ Live server test, 2026-11-30 (local, port 3100): gallery hot 51 items, top/week 
 ## Changelog
 
 - **v2.0.0 (2026-11-30)** — Imgur reverse-engineered: public gallery browser (Hot / Top / Random, search, trending tags, post detail, one-click import) with no account and no Client-ID. UI unchanged (same bento / light-dark design); new "Explore Imgur" section added in the same style. Fixed: URL uploads reject non-media responses and respect the `MAX_UPLOAD_MB` cap (was hard-coded 250 MB), real MIME type reported for URL uploads, `i.imgur.com` fetches send a browser User-Agent.
+- **2026-12-04** — SSRF guard on URL uploads (`src/ssrf-guard.js` + tests); `npm test` now runs all test files.
 
 ## Roadmap
 
@@ -362,6 +470,22 @@ No public roadmap is published yet. Suggestions and bug reports are welcome as G
 4. Run `npm test` before opening a pull request.
 5. Never commit credentials; the project needs none by default (`IMGUR_CLIENT_ID` belongs in the environment, never in the repo).
 
+## Legal & Attribution
+
+ImgurAPI is an independent project. It is not affiliated with or endorsed by Imgur, Inc. Gallery browsing reads Imgur's public pages; uploads to Imgur use the official API with your own Client-ID.
+
+## License
+
+The package metadata declares MIT, but no `LICENSE` file is included in the repository yet — add one before treating the MIT grant as complete.
+
 ---
 
-*ImgurAPI is an independent project. It is not affiliated with or endorsed by Imgur, Inc. Gallery browsing reads Imgur's public pages; uploads to Imgur use the official API with your own Client-ID.*
+<p align="center">
+  <strong>ImgurAPI</strong>
+  <br>
+  Self-hosted uploads + the public Imgur gallery, no account, no API key.
+  <br><br>
+  <a href="https://github.com/raihan-rifat07/ImgurAPI">GitHub Repository</a>
+  <br>
+  <sub>Built with Node.js · Express · Vanilla JavaScript</sub>
+</p>
