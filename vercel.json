@@ -1,0 +1,1 @@
+{"functions":{"api/index.js":{"includeFiles":"{src,public}/**","maxDuration":15}},"rewrites":[{"destination":"/api/index.js","source":"/(.*)"}],"version":2}
