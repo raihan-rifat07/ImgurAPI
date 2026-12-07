@@ -475,8 +475,8 @@ No public roadmap is published yet. Suggestions and bug reports are welcome as G
 ImgurAPI is an independent project. It is not affiliated with or endorsed by Imgur, Inc. Gallery browsing reads Imgur's public pages; uploads to Imgur use the official API with your own Client-ID.
 
 ## License
-
-The package metadata declares MIT, but no `LICENSE` file is included in the repository yet — add one before treating the MIT grant as complete.
+Copyright (C) 2026 Raihan A. (raihan-rifat07).
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE for the full text.
 
 ---
 
