@@ -25,5 +25,5 @@
   },
   "engines": { "node": ">=18.0.0" },
   "author": "raihan07",
-  "license": "MIT"
+  "license": "AGPL-3.0"
 }
