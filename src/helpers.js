@@ -66,7 +66,8 @@ function isValidExpireOption(option) {
 
 const MIME_EXT = {
   "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp",
-  "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
+  "image/avif": "avif", "image/bmp": "bmp",
+  "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "video/x-msvideo": "avi",
 };
 
 function extFromMime(mime, mediaType) {
@@ -75,8 +76,33 @@ function extFromMime(mime, mediaType) {
 
 const EXT_MIME = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
-  mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime",
+  avif: "image/avif", bmp: "image/bmp",
+  mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", avi: "video/x-msvideo",
 };
+
+/**
+ * Identify media by magic bytes, not by filename/Content-Type (both are
+ * attacker-controlled: an HTML file renamed .png used to be stored and
+ * served as image/png). Returns { mime, media_type } or null.
+ */
+function sniffMedia(buf) {
+  if (!buf || buf.length < 12) return null;
+  const ascii = (a, b) => buf.toString("ascii", a, b);
+  if (buf[0] === 0x89 && ascii(1, 4) === "PNG") return { mime: "image/png", media_type: "image" };
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { mime: "image/jpeg", media_type: "image" };
+  if (ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a") return { mime: "image/gif", media_type: "image" };
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return { mime: "image/webp", media_type: "image" };
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "AVI ") return { mime: "video/x-msvideo", media_type: "video" };
+  if (ascii(0, 2) === "BM") return { mime: "image/bmp", media_type: "image" };
+  if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return { mime: "video/webm", media_type: "video" };
+  if (ascii(4, 8) === "ftyp") {
+    const brand = ascii(8, 12);
+    if (brand.startsWith("avif") || brand.startsWith("avis")) return { mime: "image/avif", media_type: "image" };
+    if (brand.startsWith("qt")) return { mime: "video/quicktime", media_type: "video" };
+    return { mime: "video/mp4", media_type: "video" };
+  }
+  return null;
+}
 
 function mimeFromFilename(name) {
   const ext = String(name || "").split(".").pop()?.toLowerCase();
@@ -112,5 +138,5 @@ module.exports = {
   sourceKey, bufferKey,
   guessMediaType, isValidMediaType, isValidDestination, isHttpUrl,
   calcExpiresAt, isValidExpireOption, EXPIRE_MS,
-  extFromMime, mimeFromFilename, isSafeFilename, genMediaId, genDeleteHash,
+  extFromMime, mimeFromFilename, isSafeFilename, genMediaId, genDeleteHash, sniffMedia,
 };

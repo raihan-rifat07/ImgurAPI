@@ -15,6 +15,8 @@ function redactQuery(query) {
   return out;
 }
 function redactPath(p) {
+  // DELETE /api/v1/upload/<delete_hash> - the hash is a credential.
+  p = (p || "").replace(/(\/upload\/)[^/?]+/, "$1***");
   const q = (p || "").indexOf("?");
   if (q === -1) return p || "";
   const qs = p.slice(q + 1).split("&").map((pair) => {

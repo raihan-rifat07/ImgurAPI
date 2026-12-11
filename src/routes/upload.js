@@ -17,6 +17,12 @@ function hostOf(req) {
 }
 
 function validationIssue(body) {
+  if (body.title !== undefined && (typeof body.title !== "string" || body.title.length > 200)) {
+    return "`title` must be a string of at most 200 characters.";
+  }
+  if (body.description !== undefined && (typeof body.description !== "string" || body.description.length > 500)) {
+    return "`description` must be a string of at most 500 characters.";
+  }
   if (!isValidMediaType(body.media_type)) return '`media_type` must be "image" or "video".';
   if (!isValidDestination(body.destination)) return '`destination` must be "local" or "imgur".';
   if (!isValidExpireOption(body.expire)) return '`expire` must be one of 1d, 1w, 1m, never.';

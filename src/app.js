@@ -31,6 +31,8 @@ app.get("/media/:filename", (req, res) => {
   if (!buffer) return respondError(res, 404, "NOT_FOUND", "That upload doesn't exist, or it's expired.");
 
   res.set("Cache-Control", "public, max-age=31536000, immutable");
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Content-Disposition", "inline");
   return res.type(path.extname(req.params.filename)).send(buffer);
 });
 
@@ -62,6 +64,13 @@ app.use("/api/v1/system", systemRoutes);
 app.use("/api", (req, res) => respondError(res, 404, "NOT_FOUND", "No such endpoint."));
 
 app.use((err, req, res, next) => {
+  // Body-parser client errors are not 500s.
+  if (err && err.type === "entity.parse.failed") {
+    return respondError(res, 400, "VALIDATION_ERROR", "Request body is not valid JSON.");
+  }
+  if (err && err.type === "entity.too.large") {
+    return respondError(res, 413, "PAYLOAD_TOO_LARGE", "Request body is too large.");
+  }
   console.error("[imgur-api] unhandled error:", err);
   return respondError(res, 500, "INTERNAL_ERROR", "Something went wrong.");
 });

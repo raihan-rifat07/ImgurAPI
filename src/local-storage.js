@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const { extFromMime, isSafeFilename, genMediaId } = require("./helpers");
+const { extFromMime, isSafeFilename, genMediaId, sniffMedia } = require("./helpers");
 const { fetchValidated, BlockedUrlError } = require("./ssrf-guard");
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "..", "data");
@@ -61,7 +61,12 @@ async function saveFromUrl(url, { mediaType }) {
     );
   }
   const buffer = Buffer.from(fetched.data);
-  return { ...saveBuffer(buffer, { mediaType, mimeType }), mime_type: mimeType };
+  // Content-Type is remote-controlled; verify the actual bytes are media.
+  const sniffed = sniffMedia(buffer);
+  if (!sniffed) {
+    throw new NotMediaError("That URL did not return a supported image or video.");
+  }
+  return { ...saveBuffer(buffer, { mediaType: sniffed.media_type, mimeType: sniffed.mime }), mime_type: sniffed.mime, media_type: sniffed.media_type };
 }
 
 function pathFor(filename) {
