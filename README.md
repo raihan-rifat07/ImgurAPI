@@ -31,7 +31,6 @@
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/Express-4.19-000000?style=flat-square&logo=express&logoColor=white" alt="Express">
   <img src="https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/version-2.0.0-E85A1A?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/API%20key-not%20required-067647?style=flat-square" alt="No API key">
 </p>
 
@@ -49,9 +48,14 @@
 
 ## Screenshots
 
-![ImgurAPI banner](docs/banner.png)
+Fresh shots of the current UI, taken from a local run (2026-12-13).
 
-No live screenshot is available here — the Render service for this repo was not reachable when checked (2026-12-01, and again 2026-12-05: both `/` and `/api/v1/system/health` timed out). Deploy it yourself with the steps under [Deploying](#deploying) and the web UI is served at `/`, with API docs at `/docs`.
+![Upload — cloud dropzone, desktop](docs/screenshots/upload-1440.png)
+![Upload complete — queue row, link and delete hash, desktop](docs/screenshots/upload-done-1440.png)
+![Effects menu — Off / Sakura / Snow + density, desktop](docs/screenshots/effects-toggle-1440.png)
+![Sakura petals falling, desktop](docs/screenshots/effects-sakura-1440.png)
+![Snowfall, desktop](docs/screenshots/effects-snow-1440.png)
+![Upload — mobile](docs/screenshots/upload-360.png)
 
 ## Overview
 
@@ -81,7 +85,7 @@ The web UI is a light/dark bento-style app (Playfair Display headlines, DM Sans 
 | Feature | Details |
 |---|---|
 | Upload by URL | This server fetches the source URL and stores it |
-| Upload by file | Drag-and-drop or multipart upload |
+| Upload by file | Cloud dropzone with a multi-file queue (up to 10 files, 50 MB each) — real per-file progress from the actual upload, retry and remove, status pill, done rows with link + delete hash |
 | Destinations | Self-hosted (default) or Imgur (`destination: "imgur"`, needs a Client-ID) |
 | Media types | Image or video, guessed from the URL when not specified |
 | Size cap | Configurable per-file cap, default 50 MB (`MAX_UPLOAD_MB`) |
@@ -114,6 +118,14 @@ The web UI is a light/dark bento-style app (Playfair Display headlines, DM Sans 
 | Rate limiting | Reads 120 req/min, uploads 15 req/min per IP |
 | Retry with backoff | Transient upstream failures are retried |
 | Filename safety | Path-traversal attempts are blocked before touching the filesystem |
+
+### Appearance
+
+| Feature | Details |
+|---|---|
+| Canvas effects | Falling sakura petals or snowfall from the gear button in the header — Off / Sakura / Snow with a density slider (20–100 particles) |
+| Persistent choice | The effect and density are saved in the browser and restored on the next visit; off by default |
+| Respects the user | The animation pauses on a hidden tab and stays off when reduced motion is preferred; the canvas never blocks clicks |
 
 ---
 
@@ -267,7 +279,8 @@ Notes from the live behavior: `?page=` does not exist upstream — every feed fe
 
 ```mermaid
 flowchart LR
-    UI["Web UI<br/>public/index.html<br/>upload cards · recent grid<br/>Explore Imgur"]
+    UI["Web UI<br/>public/index.html<br/>cloud dropzone + queue · recent grid<br/>Explore Imgur"]
+    FX["public/js/effects/<br/>canvas engine + gear menu<br/>Off / Sakura / Snow · localStorage"]
     APP["Express app<br/>src/app.js<br/>CORS · compression<br/>/media/:filename"]
     UP["routes/upload.js<br/>URL + file upload<br/>delete · recent log"]
     GAL["routes/gallery.js<br/>feed · search · tags<br/>detail · import"]
@@ -281,6 +294,7 @@ flowchart LR
     API["api.imgur.com<br/>official API"]
 
     UI --> APP
+    UI --> FX
     APP --> UP
     APP --> GAL
     APP --> SYS
@@ -382,18 +396,24 @@ ImgurAPI/
 │   ├── index.html             # Web UI (bento-style, light/dark)
 │   ├── docs.html              # API docs page (served at /docs)
 │   ├── css/styles.css
+│   ├── css/file-upload-web.css  # Cloud dropzone + queue styles
+│   ├── css/effects.css        # Effects menu styles
 │   ├── js/app.js
+│   ├── js/file-upload-web/    # Cloud well + queue + real-progress upload
+│   ├── js/effects/            # Canvas effects engine + gear menu
 │   └── vendor/                # Gooey search tabs + Sileo toast
 ├── scripts/
 │   └── minify.js              # Production build — minifies public JS/CSS
 ├── test/
 │   ├── gallery.test.js
 │   ├── ssrf-guard.test.js
+│   ├── effects.test.js        # Effects engine + persistence tests
 │   └── fixtures.json          # Real Imgur responses captured live
 ├── data/
 │   └── .gitkeep
 ├── docs/
-│   └── banner.png
+│   ├── banner.png
+│   └── screenshots/           # Fresh UI screenshots
 ├── .env.example
 ├── Dockerfile
 ├── docker-compose.yml
@@ -453,6 +473,7 @@ Live server test, 2026-11-30 (local, port 3100): gallery hot 51 items, top/week 
 
 ## Changelog
 
+- **2026-12-13** — Cloud dropzone upload UI (multi-file queue, real progress) and canvas effects (sakura petals / snowfall with header toggle, persisted choice).
 - **v2.0.0 (2026-11-30)** — Imgur reverse-engineered: public gallery browser (Hot / Top / Random, search, trending tags, post detail, one-click import) with no account and no Client-ID. UI unchanged (same bento / light-dark design); new "Explore Imgur" section added in the same style. Fixed: URL uploads reject non-media responses and respect the `MAX_UPLOAD_MB` cap (was hard-coded 250 MB), real MIME type reported for URL uploads, `i.imgur.com` fetches send a browser User-Agent.
 - **2026-12-04** — SSRF guard on URL uploads (`src/ssrf-guard.js` + tests); `npm test` now runs all test files.
 
@@ -470,7 +491,7 @@ No public roadmap is published yet. Suggestions and bug reports are welcome as G
 4. Run `npm test` before opening a pull request.
 5. Never commit credentials; the project needs none by default (`IMGUR_CLIENT_ID` belongs in the environment, never in the repo).
 
-## Legal & Attribution
+## Legal
 
 ImgurAPI is an independent project. It is not affiliated with or endorsed by Imgur, Inc. Gallery browsing reads Imgur's public pages; uploads to Imgur use the official API with your own Client-ID.
 
