@@ -1,0 +1,28 @@
+/* effects.css — canvas layer + header effects popover.
+ * Uses the project's own theme tokens (--accent, --cream, --ink,
+ * --line-2, --radius-*, --shadow-float). No new palette. */
+
+/* Full-viewport canvas. pointer-events:none so it never blocks clicks;
+ * z-index sits below the fixed nav (200) and modals (700). */
+#effectsCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:5;pointer-events:none}
+
+/* Gear button active state: project accent. */
+#effectsBtn.active{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+
+/* Popover anchored under the nav. */
+.effects-popover{position:fixed;top:calc(var(--nav-h) + 16px);right:max(16px,calc((100vw - var(--container-max))/2 + 8px));z-index:300;width:248px;background:var(--cream);border:1px solid var(--line-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-float);padding:14px 16px 16px}
+.effects-popover[hidden]{display:none}
+.effects-popover-title{font-family:var(--font-mono);font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);margin-bottom:10px}
+.effects-option{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-md);cursor:pointer;font-size:.875rem;color:var(--ink-2);transition:background .15s var(--ease-out)}
+.effects-option:hover{background:var(--cream-2)}
+.effects-option input{accent-color:var(--accent);width:15px;height:15px;margin:0;flex-shrink:0}
+.effects-option input:checked + span{color:var(--ink);font-weight:600}
+.effects-option .opt-icon{color:var(--ink-4);font-size:.95rem}
+.effects-option input:checked ~ .opt-icon{color:var(--accent)}
+.effects-density{margin-top:12px;padding-top:12px;border-top:1px solid var(--line-1)}
+.effects-density-row{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--ink-3);margin-bottom:8px}
+.effects-density-row output{font-family:var(--font-mono);font-weight:600;color:var(--ink)}
+.effects-density input[type="range"]{width:100%;accent-color:var(--accent)}
+.effects-density-hint{font-size:.7rem;color:var(--ink-4);margin-top:6px}
+.effects-reduced-note{margin-top:10px;font-size:.72rem;color:var(--ink-3);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:var(--radius-md);padding:8px 10px}
+.effects-reduced-note[hidden]{display:none}

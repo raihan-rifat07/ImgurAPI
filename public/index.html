@@ -16,10 +16,12 @@
 <link rel="stylesheet" href="/vendor/gooey-search-tabs.css">
 <link rel="stylesheet" href="/css/styles.css">
 <link rel="stylesheet" href="/css/file-upload-web.css">
+<link rel="stylesheet" href="/css/effects.css">
 </head>
 <body>
 
 <div class="progress" id="progress"></div>
+<canvas id="effectsCanvas" aria-hidden="true"></canvas>
 
 <nav class="nav">
   <div class="nav-inner">
@@ -33,10 +35,24 @@
       <div class="status-pill" id="statusPill"><span class="dot"></span>connecting</div>
       <button class="icon-btn hide-xs" id="refreshBtn" title="Refresh recent"><i class="bi bi-arrow-repeat"></i></button>
       <button class="icon-btn" id="themeBtn" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+      <button class="icon-btn" id="effectsBtn" title="Effects: off" aria-haspopup="true" aria-expanded="false" aria-controls="effectsPopover"><i class="bi bi-gear"></i></button>
       <a class="btn-pill btn-primary" href="/docs" target="_blank"><i class="bi bi-file-earmark-text"></i>Docs</a>
     </div>
   </div>
 </nav>
+
+<div class="effects-popover" id="effectsPopover" role="menu" aria-label="Canvas effects" hidden>
+  <div class="effects-popover-title">Effects</div>
+  <label class="effects-option"><input type="radio" name="effectsChoice" value="off" checked><span>Off</span><i class="bi bi-slash-circle opt-icon"></i></label>
+  <label class="effects-option"><input type="radio" name="effectsChoice" value="sakura"><span>Sakura</span><i class="bi bi-flower1 opt-icon"></i></label>
+  <label class="effects-option"><input type="radio" name="effectsChoice" value="snow"><span>Snow</span><i class="bi bi-snow opt-icon"></i></label>
+  <div class="effects-density">
+    <div class="effects-density-row"><label for="effectsDensity">Density</label><output id="effectsDensityValue" for="effectsDensity">40</output></div>
+    <input type="range" id="effectsDensity" min="20" max="100" step="1" value="40">
+    <div class="effects-density-hint">20–100 particles</div>
+  </div>
+  <div class="effects-reduced-note" id="effectsReducedNote" hidden>Reduced motion is on in your system — animation is paused.</div>
+</div>
 
 <div class="wrap">
 
@@ -196,6 +212,9 @@
 <script src="/js/file-upload-web/upload-client.js"></script>
 <script src="/js/file-upload-web/upload-queue.js"></script>
 <script src="/js/file-upload-web/file-upload-web.js"></script>
+<script src="/js/effects/particles.js"></script>
+<script src="/js/effects/engine.js"></script>
+<script src="/js/effects/controls.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>

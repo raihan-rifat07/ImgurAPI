@@ -24,6 +24,9 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 
 const JS_FILES = [
   "js/app.js",
+  "js/effects/particles.js",
+  "js/effects/engine.js",
+  "js/effects/controls.js",
   "js/file-upload-web/files.js",
   "js/file-upload-web/cloud.js",
   "js/file-upload-web/upload-client.js",
@@ -36,6 +39,7 @@ const JS_FILES = [
 const CSS_FILES = [
   "css/styles.css",
   "css/file-upload-web.css",
+  "css/effects.css",
   "vendor/sileo-toast.css",
   "vendor/gooey-search-tabs.css",
 ];
