@@ -24,12 +24,18 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 
 const JS_FILES = [
   "js/app.js",
+  "js/file-upload-web/files.js",
+  "js/file-upload-web/cloud.js",
+  "js/file-upload-web/upload-client.js",
+  "js/file-upload-web/upload-queue.js",
+  "js/file-upload-web/file-upload-web.js",
   "vendor/sileo-toast.js",
   "vendor/gooey-search-tabs.js",
 ];
 
 const CSS_FILES = [
   "css/styles.css",
+  "css/file-upload-web.css",
   "vendor/sileo-toast.css",
   "vendor/gooey-search-tabs.css",
 ];

@@ -71,26 +71,25 @@ function checkHealth() {
 checkHealth();
 setInterval(checkHealth, 30000);
 
-/* ---------- Dropzone ---------- */
-const dropzone = $("dropzone");
-const dropzoneText = $("dropzoneText");
-const fileInput = $("fileInput");
-const fileSubmit = $("fileSubmit");
-let selectedFile = null;
-
-function selectFile(file) {
-  if (!file) return;
-  selectedFile = file;
-  dropzone.classList.add("has-file");
-  dropzoneText.textContent = `${file.name} · ${formatBytes(file.size)}`;
-  fileSubmit.disabled = false;
+/* ---------- FileUploadWeb dropzone (cloud well + queue + status pill) ---------- */
+/* The old single-file dropzone + submit button are replaced by the
+   FileUploadWeb component: drag & drop, multi-file queue with real XHR
+   progress, retry, and a status pill. It uploads straight to the same
+   POST /api/v1/upload/file endpoint; each finished file reports its
+   server record here so the result card + recent grid update as before. */
+if ($("fuwMount") && window.FileUploadWeb) {
+  FileUploadWeb.mount($("fuwMount"), {
+    getTitle: function () { return $("fileTitle").value.trim() || undefined; },
+    onUploaded: function (item, record) {
+      if (!record) return;
+      showResult(record);
+      loadRecent();
+      toast("Upload complete", "bi-check-circle", "success");
+    },
+  });
 }
-fileInput.addEventListener("change", () => selectFile(fileInput.files[0]));
-["dragenter", "dragover"].forEach((evt) =>
-  dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); }));
-["dragleave", "drop"].forEach((evt) =>
-  dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("is-dragover"); }));
-dropzone.addEventListener("drop", (e) => { const f = e.dataTransfer.files?.[0]; if (f) selectFile(f); });
+/* Keep the form from navigating if Enter is pressed in the title field. */
+$("fileForm").addEventListener("submit", function (e) { e.preventDefault(); });
 
 /* ---------- Media tag ---------- */
 function mediaTag(item) {
@@ -223,43 +222,9 @@ $("urlForm").addEventListener("submit", async (e) => {
 });
 
 /* ---------- Upload by file ---------- */
-$("fileForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!selectedFile) return;
-
-  const btn = $("fileSubmit");
-  const old = btn.innerHTML;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Uploading…';
-
-  try {
-    const form = new FormData();
-    form.append("file", selectedFile);
-    const title = $("fileTitle").value.trim();
-    if (title) form.append("title", title);
-
-    const res = await fetch("/api/v1/upload/file", { method: "POST", body: form });
-    const body = await res.json();
-    if (!res.ok || !body.success) {
-      toast(body?.error?.message || "Upload failed", "bi-x-circle", "error");
-      return;
-    }
-    showResult(body.data);
-    loadRecent();
-    toast("Upload complete", "bi-check-circle", "success");
-
-    selectedFile = null;
-    fileInput.value = "";
-    dropzone.classList.remove("has-file");
-    dropzoneText.textContent = "Drop a photo or video here";
-    fileSubmit.disabled = true;
-  } catch {
-    toast("Couldn't reach the API", "bi-x-circle", "error");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = old;
-  }
-});
+/* Handled by the FileUploadWeb component (mounted above): it uploads each
+   file with real XHR progress to POST /api/v1/upload/file and reports the
+   server record through onUploaded. */
 
 /* ---------- Recent uploads ---------- */
 async function loadRecent() {

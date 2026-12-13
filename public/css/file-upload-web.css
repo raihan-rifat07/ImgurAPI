@@ -1,0 +1,342 @@
+/*
+ * FileUploadWeb dropzone, ported to vanilla CSS for ImgurAPI.
+ *
+ * Visual layer only: all motion is CSS (keyframes + transitions). Progress
+ * comes from the real XHR upload (upload-client.js) via --fill / --p / --total.
+ * Colours come from the site theme: --accent is #E85A1A (light) / #FF7A1A (dark).
+ */
+.fuw {
+  --ok-color: #22c55e;
+  --danger: #c43030;
+  --fuw-ink: var(--ink);
+  --fuw-ink-2: var(--ink-3);
+  --fuw-ink-3: var(--ink-4);
+  --fuw-card-top: var(--cream);
+  --fuw-card-bottom: var(--cream-2);
+  --fuw-card-ring: var(--line-2);
+  --fuw-row-bg: var(--cream-2);
+  --fuw-row-ring: var(--line-2);
+  --fuw-track: var(--cream-3);
+  --fuw-btn-bg: var(--ink);
+  --fuw-btn-ink: var(--cream);
+  --fuw-dash: var(--line-3);
+  --fuw-cloud-top: #ffffff;
+  --fuw-cloud-mid: color-mix(in srgb, var(--accent) 5%, #f3f5fb);
+  --fuw-cloud-bottom: color-mix(in srgb, var(--accent) 22%, #d3d9e8);
+  --fuw-liq: var(--accent);
+  --fuw-liq-top: color-mix(in srgb, #ffffff 30%, var(--accent));
+  --fuw-liq-bottom: color-mix(in srgb, #000000 22%, var(--accent));
+
+  --wake: 0;
+  --ok: 0;
+  --total: 0;
+
+  position: relative;
+  width: 100%;
+  font-family: var(--font-sans);
+  color: var(--fuw-ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+[data-theme="dark"] .fuw {
+  --danger: #ef4444;
+  --fuw-cloud-mid: color-mix(in srgb, var(--accent) 6%, #eef1f8);
+  --fuw-cloud-bottom: color-mix(in srgb, var(--accent) 30%, #b8c0d4);
+}
+
+/* Success state: the cloud liquid turns green. */
+.fuw.is-done {
+  --ok: 1;
+  --fuw-liq: var(--ok-color);
+  --fuw-liq-top: color-mix(in srgb, #ffffff 30%, var(--ok-color));
+  --fuw-liq-bottom: color-mix(in srgb, #000000 22%, var(--ok-color));
+}
+
+.fuw__display { font-family: var(--font-display); letter-spacing: -0.022em; }
+
+.fuw__glass {
+  background: color-mix(in srgb, var(--cream) 72%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 4px 12px -4px rgba(20, 20, 50, 0.16);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+}
+
+/* --- header ------------------------------------------------------------------- */
+.fuw__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 46px; }
+.fuw__title { font-size: 21px; line-height: 26px; font-weight: 650; }
+.fuw__subtitle { margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--fuw-ink-2); }
+.fuw__badge { margin-top: 2px; display: flex; height: 28px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 999px; padding: 0 10px; font-size: 11.5px; font-weight: 600; }
+.fuw__badge i { color: var(--accent); font-size: 13px; }
+
+/* --- the well ------------------------------------------------------------------- */
+.fuw__well {
+  position: relative;
+  width: 100%;
+  height: 256px;
+  margin-top: 14px;
+  border-radius: 26px;
+  overflow: hidden;
+  outline: none;
+  isolation: isolate;
+  cursor: pointer;
+  background:
+    radial-gradient(70% 55% at 50% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(90% 60% at 50% 105%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(170deg, color-mix(in srgb, var(--accent) 6%, #fbfcff) 0%, color-mix(in srgb, var(--accent) 13%, #eef1f8) 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(20, 28, 70, 0.07),
+    inset 0 12px 24px -16px rgba(20, 28, 70, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dark"] .fuw__well {
+  background:
+    radial-gradient(70% 55% at 50% 30%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(90% 60% at 50% 105%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 70%),
+    linear-gradient(170deg, #202026 0%, color-mix(in srgb, var(--accent) 10%, #141418) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 12px 24px -16px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Accent wash while files hover over the well. */
+.fuw__well::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--wake);
+  background:
+    radial-gradient(80% 70% at 50% 55%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 75%),
+    color-mix(in srgb, var(--accent) 6%, transparent);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.fuw__well:focus-visible { box-shadow: 0 0 0 3px var(--cream), 0 0 0 5px var(--accent); }
+.fuw__well.is-dragover { --wake: 1; }
+
+.fuw__ring { position: absolute; inset: 0; pointer-events: none; z-index: 1; width: 100%; height: 100%; }
+.fuw__ring rect { fill: none; width: calc(100% - 3px); height: calc(100% - 3px); stroke: color-mix(in srgb, var(--accent) calc(var(--wake) * 100%), var(--fuw-dash)); stroke-width: calc(1.5px + var(--wake) * 0.75px); stroke-dasharray: 7 7; stroke-linecap: round; transition: stroke 0.25s ease; }
+
+/* Inner 332x256 stage, centred and scaled to the well width. */
+.fuw__inner { position: absolute; left: 50%; top: 50%; width: 332px; height: 256px; transform: translate(-50%, -50%) scale(var(--fuw-scale, 1)); transform-origin: center; z-index: 2; pointer-events: none; }
+
+.fuw__cloud-shadow {
+  position: absolute; left: 104px; top: 132px; width: 124px; height: 16px; z-index: 2;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, rgba(20, 26, 70, 0.3)), transparent);
+  filter: blur(5px);
+}
+
+.fuw__cloud { position: absolute; left: 81px; top: 24px; width: 170px; height: 112px; z-index: 4; animation: fuw-float 5s ease-in-out infinite; }
+.fuw__well.is-dragover .fuw__cloud { animation: fuw-lift 0.35s var(--ease-spring) forwards; }
+@keyframes fuw-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes fuw-lift { to { transform: translateY(-8px) scale(1.04); } }
+
+/* Liquid surface + glyph split: JS moves the clip rects with --fill. */
+.fuw__liquid-body { transition: y 0.15s linear, height 0.15s linear; }
+.fuw__liquid-line { transition: y1 0.15s linear, y2 0.15s linear; }
+.fuw__check { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.12s; }
+.fuw.is-done .fuw__check { stroke-dashoffset: 0; }
+.fuw.is-done .fuw__arrow { opacity: 0; transition: opacity 0.2s ease; }
+.fuw__arrow { transition: opacity 0.2s ease; }
+
+/* Drop hint (empty state). */
+.fuw__hint { position: absolute; inset-inline: 0; top: 168px; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity 0.25s ease; }
+.fuw__hint[hidden] { display: none; }
+.fuw__hint-title { font-size: 16px; line-height: 22px; font-weight: 600; }
+.fuw__hint-sub { pointer-events: auto; margin-top: 4px; font-size: 13px; color: var(--fuw-ink-2); }
+.fuw__browse { color: var(--accent); font-weight: 600; cursor: pointer; outline: none; border-radius: 6px; }
+.fuw__browse:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+/* Tiles stacked on the tray, under the cloud's mouth. */
+.fuw__tray { position: absolute; inset: 0; z-index: 3; clip-path: inset(120px -60px -60px -60px); }
+.fuw__tray-tile { position: absolute; top: 0; left: 0; width: 64px; height: 82px; }
+
+/* --- file tiles ------------------------------------------------------------------- */
+.fuw__tile {
+  position: relative;
+  width: 64px;
+  height: 82px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f5f9 100%);
+  box-shadow:
+    0 0 0 1px rgba(16, 18, 40, 0.07),
+    0 1px 2px rgba(16, 18, 40, 0.08),
+    0 8px 16px -8px rgba(18, 22, 60, 0.3);
+}
+.fuw__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+.fuw__tile--image { padding: 3px; }
+.fuw__tile--image img, .fuw__tile--video img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
+.fuw__tile--video { background: #101016; }
+.fuw__tile--video img { border-radius: 0; }
+.fuw__tile--video .fuw__tile-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 4px 10px -2px rgba(0, 0, 20, 0.4);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: #fff; font-size: 11px;
+}
+.fuw__fold {
+  position: absolute; top: 0; right: 0; width: 16px; height: 16px;
+  background: linear-gradient(225deg, transparent 50%, #e4e6ee 50%, #f7f8fb 100%);
+  box-shadow: -1px 1px 2px rgba(16, 18, 40, 0.12);
+  border-bottom-left-radius: 4px;
+}
+.fuw__ext {
+  position: absolute; left: 6px; bottom: 6px; height: 15px; padding: 0 5px; border-radius: 5px;
+  font-family: var(--font-display); font-size: 8.5px; font-weight: 750; letter-spacing: 0.04em; line-height: 15px; color: #fff;
+}
+.fuw__ext--glass {
+  background: rgba(16, 16, 24, 0.42);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.fuw__tile-alert {
+  position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-size: 12px;
+  background: radial-gradient(circle at 35% 30%, #ff8a8a, var(--danger) 60%, #c81e1e);
+  box-shadow: 0 0 0 2px var(--cream), 0 4px 10px -2px rgba(239, 68, 68, 0.6);
+}
+
+/* Mini tile at row size (0.5x). */
+.fuw__mini { position: relative; flex-shrink: 0; width: 32px; height: 41px; }
+.fuw__mini > .fuw__tile { position: absolute; top: 0; left: 0; transform: scale(0.5); transform-origin: 0 0; }
+
+/* --- queue rows ------------------------------------------------------------------- */
+.fuw__queue { position: relative; margin-top: 14px; height: 184px; }
+.fuw__rows { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+.fuw__rows::-webkit-scrollbar { display: none; }
+
+.fuw__row {
+  --p: 0;
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  height: 56px; margin-bottom: 8px; padding: 0 12px; flex-shrink: 0;
+  border-radius: 18px; overflow: hidden;
+  background: var(--fuw-row-bg);
+  box-shadow: inset 0 0 0 1px var(--fuw-row-ring);
+  animation: fuw-row-in 0.4s var(--ease-spring) backwards;
+}
+@keyframes fuw-row-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* The row fills with a soft wash of the accent as its file goes up. */
+.fuw__row::before {
+  content: "";
+  position: absolute; inset: 0; transform-origin: 0 50%;
+  transform: scaleX(var(--p));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent), color-mix(in srgb, var(--accent) 13%, transparent));
+  pointer-events: none;
+}
+.fuw__row[data-view="done"]::before { transform: scaleX(0); }
+.fuw__row[data-view="failed"], .fuw__row[data-view="rejected"] {
+  background: color-mix(in srgb, var(--danger) 7%, var(--fuw-row-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.fuw__row-body { position: relative; min-width: 0; flex: 1; line-height: 1.25; }
+.fuw__row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.fuw__row-meta { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fuw-ink-2); font-variant-numeric: tabular-nums; }
+.fuw__row-meta--bad { color: var(--danger); }
+.fuw__row-side { position: relative; display: flex; height: 32px; width: 64px; flex-shrink: 0; align-items: center; justify-content: flex-end; }
+.fuw__row-pct { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.fuw__row-done {
+  width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 13px;
+  background: radial-gradient(circle at 35% 30%, #6ee7a0, var(--ok-color) 60%, #15a34a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 10px -3px rgba(34, 197, 94, 0.7);
+}
+.fuw__row-btn {
+  height: 28px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-display); font-size: 12.5px; font-weight: 650; color: #fff;
+  background: linear-gradient(180deg, #ff6b6b, var(--danger));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -6px rgba(239, 68, 68, 0.7);
+  cursor: pointer; outline: none;
+}
+.fuw__icon-btn {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--fuw-ink-3); cursor: pointer; outline: none; font-size: 15px;
+}
+.fuw__icon-btn:hover { color: var(--fuw-ink-2); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.fuw__icon-btn--bad { color: var(--danger); }
+.fuw__row-btn:focus-visible, .fuw__icon-btn:focus-visible { box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--accent); }
+
+/* Empty queue explainer. */
+.fuw__empty { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: fuw-fade-in 0.25s ease; }
+@keyframes fuw-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fuw__empty-tiles { position: relative; display: flex; height: 46px; align-items: flex-end; justify-content: center; margin-bottom: 12px; }
+.fuw__empty-tiles .fuw__mini:first-child { transform: rotate(-9deg) translate(-6px, 0); opacity: 0.9; }
+.fuw__empty-tiles .fuw__mini:last-child { transform: rotate(9deg) translate(6px, 2px); opacity: 0.9; }
+.fuw__empty-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.fuw__empty-sub { margin-top: 4px; font-size: 12.5px; color: var(--fuw-ink-2); }
+.fuw__empty-sub b { color: var(--accent); font-weight: 600; }
+
+/* --- status pill -------------------------------------------------------------------- */
+.fuw__pill {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin-top: 16px;
+  border-radius: 999px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  outline: none;
+  cursor: pointer;
+  background: var(--fuw-btn-bg);
+  color: var(--fuw-btn-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 26px -12px rgba(14, 14, 19, 0.5);
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+.fuw__pill:disabled { cursor: default; }
+.fuw__pill::after {
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.06) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+.fuw__pill:focus-visible { box-shadow: 0 0 0 3px var(--cream), 0 0 0 5px var(--accent); }
+.fuw__pill[data-mode="uploading"], .fuw__pill[data-mode="processing"] { background: var(--fuw-track); color: var(--fuw-ink); box-shadow: inset 0 1.5px 3px rgba(16, 18, 40, 0.08); }
+.fuw__pill[data-mode="attention"] { background: color-mix(in srgb, #ef4444 12%, transparent); color: #dc2626; box-shadow: inset 0 1.5px 3px rgba(16, 18, 40, 0.08); }
+.fuw__pill[data-mode="done"] { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 16px 30px -12px color-mix(in srgb, var(--accent) 75%, transparent); }
+
+.fuw__pill-fill {
+  position: absolute; inset: 0 auto 0 0;
+  width: calc(var(--total) * 100%);
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, #ffffff 14%, var(--accent)), var(--accent));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.35);
+}
+.fuw__pill[data-mode="attention"] .fuw__pill-fill { background: linear-gradient(180deg, #ff7676, #ef4444); }
+
+.fuw__pill-label {
+  position: absolute; top: 0; left: 0; width: 100%; height: 54px; padding: 0 22px;
+  display: flex; align-items: center; justify-content: space-between; white-space: nowrap;
+}
+.fuw__pill-label--center { justify-content: center; }
+.fuw__pill-label-text { display: inline-flex; align-items: center; gap: 8px; }
+.fuw__pill-label-text i { font-size: 18px; }
+.fuw__pill-pct { font-variant-numeric: tabular-nums; opacity: 0.9; }
+
+.fuw__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .fuw__well { height: 232px; }
+  .fuw__inner { --fuw-scale: 0.86; }
+}
